@@ -799,10 +799,13 @@
         : '照自己的速度說。想不起來，隨時可以看提示。';
     }
 
-    // P15 Chisato note
+    // P15–P21 Chisato note
     const cNote = $('#chisato-note');
-    if (slide.slide === 15 && state.prefs.voice === 'chisato' && mode === 'full') {
-      cNote.textContent = '千束版多一句開場致謝（Thank you, Yu-Kai!），照原稿念也可以。';
+    if (state.prefs.voice === 'chisato' && mode === 'full') {
+      cNote.textContent =
+        slide.slide === 15
+          ? '千束 v4 音檔為前版錄製（且多一句 Thank you, Yu-Kai!），文字已更新為最新講稿；要聽 100% 新講稿語音請切回「美式標準」。'
+          : '千束 v4 音檔為前版錄製，文字已更新為最新講稿；要聽 100% 新講稿語音請切回「美式標準」。';
       cNote.hidden = false;
     } else {
       cNote.hidden = true;
