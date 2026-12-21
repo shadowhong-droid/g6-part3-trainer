@@ -25,13 +25,11 @@
   <div class="app-shell" id="app-shell">
     <main class="reader" id="reader">
       <div class="container">
-        <!-- Top Header & Primary Tabs -->
+        <!-- Top Header & Primary Tabs (Clean Single Row) -->
         <header class="app-header">
           <div class="brand">
-            <span class="chapter-badge tag-chamfer" aria-hidden="true">03</span>
             <div class="brand-text">
-              <h1 class="app-title" lang="en">Exercise: Move Smart</h1>
-              <p class="app-subtitle">Group 6 Part 3 跟讀訓練 · 王盛弘（P15–P21）</p>
+              <h1 class="app-title" lang="en">Part 3 · Exercise</h1>
             </div>
           </div>
 
@@ -42,8 +40,8 @@
             </button>
             <button type="button" class="tab-btn" id="tab-words" role="tab"
                     aria-selected="false" aria-controls="panel-words">
-              <span class="tab-label-full">16 魔王單字特訓</span>
-              <span class="tab-label-short">單字特訓</span>
+              <span class="tab-label-full">魔王字特訓</span>
+              <span class="tab-label-short">魔王字</span>
               <span class="tab-count" id="tab-words-count">0/16</span>
             </button>
           </div>
@@ -76,18 +74,6 @@
             <button type="button" class="nav-step-btn" id="btn-next-slide" aria-label="下一頁">
               <span class="nav-step-label">下一頁</span>
               <span aria-hidden="true">›</span>
-            </button>
-
-            <button type="button" class="kbd-help-btn" id="btn-lan-info"
-                    aria-expanded="false" aria-controls="lan-popover"
-                    title="顯示手機同 Wi-Fi 連線網址">
-              手機連線
-            </button>
-
-            <button type="button" class="kbd-help-btn" id="btn-kbd-help"
-                    aria-expanded="false" aria-controls="kbd-popover"
-                    title="鍵盤快捷鍵說明">
-              快捷鍵
             </button>
           </nav>
 
@@ -139,19 +125,22 @@
               <!-- Desktop Slot for #word-help (replaces cue summary without covering script) -->
               <div id="desktop-help-slot" class="desktop-help-slot"></div>
 
-              <!-- Slide Cue Summary Card (shown on desktop when #word-help is closed; also compact on mobile in cue mode) -->
-              <section class="surface-card cue-summary" id="cue-summary" aria-label="投影片大抄提示">
-                <div class="card-head">
-                  <h2 class="section-label">投影片大抄</h2>
-                  <span class="cue-page-tag tabular" id="cue-page-tag">P15</span>
-                </div>
-                <p class="cue-sheet-note" id="cue-sheet-note"></p>
-                <ul class="keyword-chips" id="slide-keywords"></ul>
-                <details class="slide-zh-details" id="slide-zh-details">
-                  <summary>看這頁中文大意</summary>
-                  <p id="slide-zh-summary" class="slide-zh-text"></p>
-                </details>
-              </section>
+              <!-- Desktop Cue Accordion (collapsed by default in full mode) -->
+              <details class="tool-accordion" id="cue-accordion">
+                <summary>投影片大抄與中文大意</summary>
+                <section class="surface-card cue-summary" id="cue-summary" aria-label="投影片大抄提示">
+                  <div class="card-head">
+                    <h2 class="section-label">投影片大抄</h2>
+                    <span class="cue-page-tag tabular" id="cue-page-tag">P15</span>
+                  </div>
+                  <p class="cue-sheet-note" id="cue-sheet-note"></p>
+                  <ul class="keyword-chips" id="slide-keywords"></ul>
+                  <details class="slide-zh-details" id="slide-zh-details">
+                    <summary>看這頁中文大意</summary>
+                    <p id="slide-zh-summary" class="slide-zh-text"></p>
+                  </details>
+                </section>
+              </details>
 
               <!-- Blind Timer Pacing Widget (highlighted in blind mode) -->
               <section class="surface-card timer-card" id="timer-card" hidden aria-label="盲講計時與三分鐘配速">
@@ -179,54 +168,48 @@
                 </div>
               </section>
 
-              <!-- Global 7-Slide Continuous Tracks (Desktop column) -->
-              <section class="surface-card full-tracks-card" id="full-tracks-desktop" aria-label="整場 7 頁連播">
-                <div class="card-head">
-                  <h2 class="section-label">整場練習</h2>
-                  <span class="meta-note">千束原檔時長</span>
-                </div>
-                <div class="full-tracks-mount" data-mount="full-tracks"></div>
-              </section>
+              <!-- Combined Desktop Tools Accordion (collapsed by default) -->
+              <details class="tool-accordion" id="tools-accordion">
+                <summary>整場連播與自我錄音</summary>
+                <div class="tools-accordion-body">
+                  <section class="surface-card full-tracks-card" id="full-tracks-desktop" aria-label="整場 7 頁連播">
+                    <div class="card-head">
+                      <h2 class="section-label">整場練習</h2>
+                      <span class="meta-note">千束原檔時長</span>
+                    </div>
+                    <div class="full-tracks-mount" data-mount="full-tracks"></div>
+                  </section>
 
-              <!-- Self-Recording Widget (Desktop column) -->
-              <section class="surface-card record-card" id="record-desktop" aria-label="自我錄音練習">
-                <div class="card-head">
-                  <h2 class="section-label">自我錄音</h2>
+                  <section class="surface-card record-card" id="record-desktop" aria-label="自我錄音練習">
+                    <div class="card-head">
+                      <h2 class="section-label">自我錄音</h2>
+                    </div>
+                    <div class="record-mount" data-mount="record"></div>
+                  </section>
                 </div>
-                <div class="record-mount" data-mount="record"></div>
-              </section>
+              </details>
             </div>
 
             <!-- Right Column: Stage Simulation Mode + Interactive Script -->
             <div class="script-column" id="script-column">
-              <!-- 3-State Stage Simulation Radio Group -->
-              <fieldset class="mode-switch" aria-label="上台模擬模式">
-                <legend class="sr-only">選擇練習顯示模式</legend>
-                <label class="mode-option">
-                  <input type="radio" name="stage-mode" value="full" checked>
-                  <span>完整講稿</span>
-                </label>
-                <label class="mode-option">
-                  <input type="radio" name="stage-mode" value="cue">
-                  <span>只看大抄</span>
-                </label>
-                <label class="mode-option">
-                  <input type="radio" name="stage-mode" value="blind">
-                  <span>盲講計時</span>
-                </label>
-              </fieldset>
-
-              <!-- Mobile 1-Tap Voice & Speed Bar (hidden on >=900px) -->
-              <div class="mobile-quick-bar" aria-label="手機快捷語音與語速">
-                <div class="seg-group" data-voice-group>
-                  <button type="button" class="seg-btn" data-voice="chisato" aria-pressed="false">千束</button>
-                  <button type="button" class="seg-btn" data-voice="en" aria-pressed="true">美式</button>
-                </div>
-                <div class="seg-group" data-speed-group>
-                  <button type="button" class="seg-btn tabular" data-speed="0.75" aria-pressed="false">0.75×</button>
-                  <button type="button" class="seg-btn tabular" data-speed="0.85" aria-pressed="false">0.85×</button>
-                  <button type="button" class="seg-btn tabular" data-speed="1" aria-pressed="true">1.0×</button>
-                </div>
+              <!-- Mode Switcher Row + Mobile Slide Collapse Toggle -->
+              <div class="mode-row">
+                <fieldset class="mode-switch" aria-label="上台模擬模式">
+                  <legend class="sr-only">選擇練習顯示模式</legend>
+                  <label class="mode-option">
+                    <input type="radio" name="stage-mode" value="full" checked>
+                    <span>完整講稿</span>
+                  </label>
+                  <label class="mode-option">
+                    <input type="radio" name="stage-mode" value="cue">
+                    <span>只看大抄</span>
+                  </label>
+                  <label class="mode-option">
+                    <input type="radio" name="stage-mode" value="blind">
+                    <span>盲講計時</span>
+                  </label>
+                </fieldset>
+                <button type="button" class="btn-collapse-slide mobile-only" id="btn-toggle-slide" aria-expanded="true">收起圖</button>
               </div>
 
               <!-- Mobile Blind Timer Slot (auto-moved/shown cleanly above sentences in blind mode) -->
@@ -238,7 +221,7 @@
                   <span class="script-page-id tabular" id="script-page-id">P15</span>
                   <h2 class="script-title" id="script-title">章節開場</h2>
                 </div>
-                <p class="script-guide" id="script-guide">先聽一句，再跟著念。卡住就點橘色的字。看到 <span class="breath-inline" aria-hidden="true">/</span>，放鬆肩膀，停半秒。</p>
+                <p class="script-guide" id="script-guide">點句子中任一單字立即發音 · 橘線為重點難字 · 點 ▶ 聽整句</p>
                 <p class="chisato-note" id="chisato-note" hidden></p>
               </div>
 
@@ -369,7 +352,7 @@
             <span class="sheet-label">示範聲音</span>
             <div class="seg-group" data-voice-group>
               <button type="button" class="seg-btn" data-voice="chisato" aria-pressed="false">千束 v4 48k</button>
-              <button type="button" class="seg-btn" data-voice="en" aria-pressed="true">美式標準</button>
+              <button type="button" class="seg-btn" data-voice="en" aria-pressed="true">美式男聲</button>
             </div>
           </div>
 
@@ -439,7 +422,7 @@
             <span class="transport-label">聲音</span>
             <div class="seg-group" data-voice-group>
               <button type="button" class="seg-btn" data-voice="chisato" aria-pressed="false">千束 v4 48k</button>
-              <button type="button" class="seg-btn" data-voice="en" aria-pressed="true">美式標準</button>
+              <button type="button" class="seg-btn" data-voice="en" aria-pressed="true">美式男聲</button>
             </div>
           </div>
 
@@ -459,6 +442,12 @@
             中文
           </button>
         </div>
+
+        <!-- Mobile 1-Tap Speed Cycle Button -->
+        <button type="button" class="transport-speed-btn tabular mobile-only" id="btn-mobile-speed"
+                aria-label="播放速度 1 倍，點擊切換">
+          1.0×
+        </button>
 
         <!-- Repeat Toggle (Desktop + Mobile) -->
         <button type="button" class="transport-icon-btn" id="btn-repeat"

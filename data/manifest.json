@@ -2,18 +2,18 @@
   "meta": {
     "title": "G6 Part 3 英文報告跟讀訓練器｜Exercise, Move Smart (P15–P21)",
     "presenter": "王盛弘 (Sheng-Hung)",
-    "generated_at": "2026-12-21T23:44:20+08:00",
+    "generated_at": "2026-12-21T23:49:03+08:00",
     "voices": {
       "chisato": {
         "label": "千束 v4 48k",
         "description": "GPT-SoVITS v4 LoRA 48kHz（0.87x 放慢錄音棚版）"
       },
       "en": {
-        "label": "美式標準",
-        "description": "Microsoft Edge Neural TTS (en-US-JennyNeural)",
-        "voice_id": "en-US-JennyNeural",
+        "label": "美式男聲",
+        "description": "Microsoft Edge Neural TTS (en-US-AndrewNeural 美式男聲)",
+        "voice_id": "en-US-AndrewNeural",
         "rate_sentence": "-6%",
-        "rate_word": "-12%"
+        "rate_word": "-10%"
       }
     }
   },
@@ -44,7 +44,7 @@
       "audio_chisato": "audio/chisato_slides/Slide15_Intro.mp3",
       "audio_en": "audio/slides_en/P15.mp3",
       "dur_chisato": 11.25,
-      "dur_en": 10.2,
+      "dur_en": 9.24,
       "sentence_ids": [
         "s01"
       ],
@@ -68,7 +68,7 @@
       "audio_chisato": "audio/chisato_slides/Slide16_WHO_Goals.mp3",
       "audio_en": "audio/slides_en/P16.mp3",
       "dur_chisato": 29.38,
-      "dur_en": 27.6,
+      "dur_en": 25.66,
       "sentence_ids": [
         "s02",
         "s03",
@@ -94,7 +94,7 @@
       "audio_chisato": "audio/chisato_slides/Slide17_Cardio_vs_Strength.mp3",
       "audio_en": "audio/slides_en/P17.mp3",
       "dur_chisato": 25.29,
-      "dur_en": 16.75,
+      "dur_en": 14.95,
       "sentence_ids": [
         "s05",
         "s06",
@@ -119,7 +119,7 @@
       "audio_chisato": "audio/chisato_slides/Slide18_Weekly_Plan.mp3",
       "audio_en": "audio/slides_en/P18.mp3",
       "dur_chisato": 35.05,
-      "dur_en": 31.7,
+      "dur_en": 28.78,
       "sentence_ids": [
         "s08",
         "s09",
@@ -143,7 +143,7 @@
       "audio_chisato": "audio/chisato_slides/Slide19_Habit1_WarmUp.mp3",
       "audio_en": "audio/slides_en/P19.mp3",
       "dur_chisato": 14.55,
-      "dur_en": 11.64,
+      "dur_en": 9.91,
       "sentence_ids": [
         "s13",
         "s14"
@@ -164,7 +164,7 @@
       "audio_chisato": "audio/chisato_slides/Slide20_Habit2_GoodForm.mp3",
       "audio_en": "audio/slides_en/P20.mp3",
       "dur_chisato": 12.52,
-      "dur_en": 9.98,
+      "dur_en": 8.74,
       "sentence_ids": [
         "s15",
         "s16"
@@ -184,7 +184,7 @@
       "audio_chisato": "audio/chisato_slides/Slide21_Habit3_Handoff.mp3",
       "audio_en": "audio/slides_en/P21.mp3",
       "dur_chisato": 15.95,
-      "dur_en": 17.26,
+      "dur_en": 15.24,
       "sentence_ids": [
         "s17",
         "s18",
@@ -212,7 +212,7 @@
       "audio_chisato": "audio/sentences_chisato/s01.mp3",
       "audio_en": "audio/sentences/s01.mp3",
       "dur_chisato": 10.8,
-      "dur_en": 10.2,
+      "dur_en": 9.24,
       "keywords_on_screen": [
         "03",
         "Exercise: Move Smart",
@@ -234,7 +234,7 @@
       "audio_chisato": "audio/sentences_chisato/s02.mp3",
       "audio_en": "audio/sentences/s02.mp3",
       "dur_chisato": 7.67,
-      "dur_en": 5.27,
+      "dur_en": 5.81,
       "keywords_on_screen": [
         "How Much Exercise Do We Need? (WHO)"
       ]
@@ -257,7 +257,7 @@
       "audio_chisato": "audio/sentences_chisato/s03.mp3",
       "audio_en": "audio/sentences/s03.mp3",
       "dur_chisato": 13.11,
-      "dur_en": 15.29,
+      "dur_en": 14.64,
       "keywords_on_screen": [
         "150–300 min / week",
         "Moderate Aerobic",
@@ -279,7 +279,7 @@
       "audio_chisato": "audio/sentences_chisato/s04.mp3",
       "audio_en": "audio/sentences/s04.mp3",
       "dur_chisato": 7.11,
-      "dur_en": 6.31,
+      "dur_en": 5.45,
       "keywords_on_screen": [
         "2+ days / week",
         "Muscle Strengthening",
@@ -299,7 +299,7 @@
       "audio_chisato": "audio/sentences_chisato/s05.mp3",
       "audio_en": "audio/sentences/s05.mp3",
       "dur_chisato": 5.37,
-      "dur_en": 3.61,
+      "dur_en": 3.82,
       "keywords_on_screen": [
         "Cardio vs. Strength"
       ]
@@ -319,7 +319,7 @@
       "audio_chisato": "audio/sentences_chisato/s06.mp3",
       "audio_en": "audio/sentences/s06.mp3",
       "dur_chisato": 9.82,
-      "dur_en": 6.26,
+      "dur_en": 6.12,
       "keywords_on_screen": [
         "Jogging",
         "Heart & Lung Endurance",
@@ -341,7 +341,7 @@
       "audio_chisato": "audio/sentences_chisato/s07.mp3",
       "audio_en": "audio/sentences/s07.mp3",
       "dur_chisato": 8.62,
-      "dur_en": 6.19,
+      "dur_en": 5.23,
       "keywords_on_screen": [
         "Dumbbell Training",
         "Muscle & Joint Strength",
@@ -361,7 +361,7 @@
       "audio_chisato": "audio/sentences_chisato/s08.mp3",
       "audio_en": "audio/sentences/s08.mp3",
       "dur_chisato": 7.59,
-      "dur_en": 5.3,
+      "dur_en": 4.56,
       "keywords_on_screen": [
         "Sample 150-min Weekly Plan"
       ]
@@ -378,7 +378,7 @@
       "audio_chisato": "audio/sentences_chisato/s09.mp3",
       "audio_en": "audio/sentences/s09.mp3",
       "dur_chisato": 3.8,
-      "dur_en": 2.6,
+      "dur_en": 3.41,
       "keywords_on_screen": [
         "Total = 150 min"
       ],
@@ -400,7 +400,7 @@
       "audio_chisato": "audio/sentences_chisato/s10.mp3",
       "audio_en": "audio/sentences/s10.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 12.82,
+      "dur_en": 11.74,
       "keywords_on_screen": [
         "Tue Jog / Wed Brisk Walk / Fri Cycling (30 min)",
         "Sat Ball/Hike (60 min)",
@@ -421,7 +421,7 @@
       "audio_chisato": "audio/sentences_chisato/s11.mp3",
       "audio_en": "audio/sentences/s11.mp3",
       "dur_chisato": 6.47,
-      "dur_en": 5.45,
+      "dur_en": 5.62,
       "keywords_on_screen": [
         "Mon/Thu Full-Body Strength"
       ]
@@ -440,7 +440,7 @@
       "audio_chisato": "audio/sentences_chisato/s12.mp3",
       "audio_en": "audio/sentences/s12.mp3",
       "dur_chisato": 4.28,
-      "dur_en": 3.95,
+      "dur_en": 4.44,
       "keywords_on_screen": [
         "Sun Full Rest"
       ]
@@ -458,7 +458,7 @@
       "audio_chisato": "audio/sentences_chisato/s13.mp3",
       "audio_en": "audio/sentences/s13.mp3",
       "dur_chisato": 4.68,
-      "dur_en": 3.48,
+      "dur_en": 2.78,
       "keywords_on_screen": [
         "Three Ways to Reduce Injury Risk"
       ]
@@ -478,7 +478,7 @@
       "audio_chisato": "audio/sentences_chisato/s14.mp3",
       "audio_en": "audio/sentences/s14.mp3",
       "dur_chisato": 9.1,
-      "dur_en": 7.32,
+      "dur_en": 7.25,
       "keywords_on_screen": [
         "01 Warm Up 5–10 min",
         "Dynamic Warm-Up (動態暖身)"
@@ -497,7 +497,7 @@
       "audio_chisato": "audio/sentences_chisato/s15.mp3",
       "audio_en": "audio/sentences/s15.mp3",
       "dur_chisato": 4.19,
-      "dur_en": 3.07,
+      "dur_en": 2.45,
       "keywords_on_screen": [
         "02 Focus on Good Form"
       ]
@@ -517,7 +517,7 @@
       "audio_chisato": "audio/sentences_chisato/s16.mp3",
       "audio_en": "audio/sentences/s16.mp3",
       "dur_chisato": 7.56,
-      "dur_en": 7.03,
+      "dur_en": 6.41,
       "keywords_on_screen": [
         "Keep Chest Up",
         "Squat Form: Chest Up, Back Straight"
@@ -539,7 +539,7 @@
       "audio_chisato": "audio/sentences_chisato/s17.mp3",
       "audio_en": "audio/sentences/s17.mp3",
       "dur_chisato": 6.77,
-      "dur_en": 8.59,
+      "dur_en": 7.51,
       "keywords_on_screen": [
         "03 Start Light, Build Gradually",
         "Choose a Manageable Weight"
@@ -558,7 +558,7 @@
       "audio_chisato": "audio/sentences_chisato/s18.mp3",
       "audio_en": "audio/sentences/s18.mp3",
       "dur_chisato": 2.44,
-      "dur_en": 2.28,
+      "dur_en": 2.66,
       "keywords_on_screen": []
     },
     {
@@ -574,7 +574,7 @@
       "audio_chisato": "audio/sentences_chisato/s19.mp3",
       "audio_en": "audio/sentences/s19.mp3",
       "dur_chisato": 5.65,
-      "dur_en": 4.73,
+      "dur_en": 5.3,
       "keywords_on_screen": []
     }
   ],
@@ -592,7 +592,7 @@
         18
       ],
       "audio": "audio/words/moderate.mp3",
-      "dur": 0.86,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -608,7 +608,7 @@
         18
       ],
       "audio": "audio/words/aerobic.mp3",
-      "dur": 0.91,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -623,7 +623,7 @@
         16
       ],
       "audio": "audio/words/activity.mp3",
-      "dur": 0.96,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -638,7 +638,7 @@
         16
       ],
       "audio": "audio/words/muscle-strengthening.mp3",
-      "dur": 1.35,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -653,7 +653,7 @@
         17
       ],
       "audio": "audio/words/cardio.mp3",
-      "dur": 0.9,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -668,7 +668,7 @@
         16
       ],
       "audio": "audio/words/organization.mp3",
-      "dur": 1.25,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -683,7 +683,7 @@
         16
       ],
       "audio": "audio/words/schedule.mp3",
-      "dur": 0.86,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -699,7 +699,7 @@
         17
       ],
       "audio": "audio/words/endurance.mp3",
-      "dur": 1.0,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -714,7 +714,7 @@
         17
       ],
       "audio": "audio/words/stamina.mp3",
-      "dur": 0.92,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -759,7 +759,7 @@
         15
       ],
       "audio": "audio/words/prevention.mp3",
-      "dur": 1.94,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -775,7 +775,7 @@
         19
       ],
       "audio": "audio/words/injury.mp3",
-      "dur": 0.79,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -790,7 +790,7 @@
         19
       ],
       "audio": "audio/words/dynamic.mp3",
-      "dur": 0.94,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -805,7 +805,7 @@
         21
       ],
       "audio": "audio/words/manageable.mp3",
-      "dur": 0.99,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -820,7 +820,7 @@
         21
       ],
       "audio": "audio/words/gradually.mp3",
-      "dur": 0.9,
+      "dur": 1.87,
       "is_phrase": false
     },
     {
@@ -835,8 +835,184 @@
         16
       ],
       "audio": "audio/words/moderate-aerobic-activity.mp3",
-      "dur": 1.82,
+      "dur": 2.14,
       "is_phrase": true
     }
-  ]
+  ],
+  "lexicon": {
+    "10": "audio/lexicon/10.mp3",
+    "150": "audio/lexicon/150.mp3",
+    "150-minute": "audio/lexicon/150-minute.mp3",
+    "2": "audio/lexicon/2.mp3",
+    "30": "audio/lexicon/30.mp3",
+    "300": "audio/lexicon/300.mp3",
+    "5": "audio/lexicon/5.mp3",
+    "60": "audio/lexicon/60.mp3",
+    "a": "audio/lexicon/a.mp3",
+    "according": "audio/lexicon/according.mp3",
+    "activity": "audio/words/activity.mp3",
+    "adds": "audio/lexicon/adds.mp3",
+    "adults": "audio/lexicon/adults.mp3",
+    "aerobic": "audio/words/aerobic.mp3",
+    "all": "audio/lexicon/all.mp3",
+    "and": "audio/lexicon/and.mp3",
+    "are": "audio/lexicon/are.mp3",
+    "as": "audio/lexicon/as.mp3",
+    "at": "audio/lexicon/at.mp3",
+    "back": "audio/lexicon/back.mp3",
+    "ball": "audio/lexicon/ball.mp3",
+    "body": "audio/lexicon/body.mp3",
+    "both": "audio/lexicon/both.mp3",
+    "bottom": "audio/lexicon/bottom.mp3",
+    "brisk": "audio/lexicon/brisk.mp3",
+    "build": "audio/lexicon/build.mp3",
+    "builds": "audio/lexicon/builds.mp3",
+    "by": "audio/lexicon/by.mp3",
+    "can": "audio/lexicon/can.mp3",
+    "cardio": "audio/words/cardio.mp3",
+    "chest": "audio/lexicon/chest.mp3",
+    "choose": "audio/lexicon/choose.mp3",
+    "clear": "audio/lexicon/clear.mp3",
+    "controlled": "audio/lexicon/controlled.mp3",
+    "cycling": "audio/lexicon/cycling.mp3",
+    "daily": "audio/lexicon/daily.mp3",
+    "day": "audio/lexicon/day.mp3",
+    "days": "audio/lexicon/days.mp3",
+    "dumbbell": "audio/words/dumbbell.mp3",
+    "dynamic": "audio/words/dynamic.mp3",
+    "endurance": "audio/words/endurance.mp3",
+    "equals": "audio/lexicon/equals.mp3",
+    "every": "audio/lexicon/every.mp3",
+    "everyone": "audio/lexicon/everyone.mp3",
+    "example": "audio/lexicon/example.mp3",
+    "exercise": "audio/lexicon/exercise.mp3",
+    "explain": "audio/lexicon/explain.mp3",
+    "first": "audio/lexicon/first.mp3",
+    "fit": "audio/lexicon/fit.mp3",
+    "focus": "audio/lexicon/focus.mp3",
+    "for": "audio/lexicon/for.mp3",
+    "form": "audio/lexicon/form.mp3",
+    "friday": "audio/lexicon/friday.mp3",
+    "full": "audio/lexicon/full.mp3",
+    "full-body": "audio/lexicon/full-body.mp3",
+    "games": "audio/lexicon/games.mp3",
+    "goals": "audio/lexicon/goals.mp3",
+    "good": "audio/lexicon/good.mp3",
+    "gradually": "audio/words/gradually.mp3",
+    "groups": "audio/lexicon/groups.mp3",
+    "hand": "audio/lexicon/hand.mp3",
+    "hao-hsin": "audio/lexicon/hao-hsin.mp3",
+    "have": "audio/lexicon/have.mp3",
+    "health": "audio/lexicon/health.mp3",
+    "heart": "audio/lexicon/heart.mp3",
+    "heavy": "audio/lexicon/heavy.mp3",
+    "here": "audio/lexicon/here.mp3",
+    "hi": "audio/lexicon/hi.mp3",
+    "hiking": "audio/lexicon/hiking.mp3",
+    "hits": "audio/lexicon/hits.mp3",
+    "i": "audio/lexicon/i.mp3",
+    "ill": "audio/lexicon/ill.mp3",
+    "im": "audio/lexicon/im.mp3",
+    "injury": "audio/words/injury.mp3",
+    "instead": "audio/lexicon/instead.mp3",
+    "into": "audio/lexicon/into.mp3",
+    "introduce": "audio/lexicon/introduce.mp3",
+    "is": "audio/lexicon/is.mp3",
+    "it": "audio/lexicon/it.mp3",
+    "jogging": "audio/lexicon/jogging.mp3",
+    "joint": "audio/lexicon/joint.mp3",
+    "joints": "audio/lexicon/joints.mp3",
+    "keep": "audio/lexicon/keep.mp3",
+    "kinds": "audio/lexicon/kinds.mp3",
+    "least": "audio/lexicon/least.mp3",
+    "life": "audio/lexicon/life.mp3",
+    "light": "audio/lexicon/light.mp3",
+    "like": "audio/lexicon/like.mp3",
+    "look": "audio/lexicon/look.mp3",
+    "lung": "audio/lexicon/lung.mp3",
+    "major": "audio/lexicon/major.mp3",
+    "manageable": "audio/words/manageable.mp3",
+    "minutes": "audio/lexicon/minutes.mp3",
+    "moderate": "audio/words/moderate.mp3",
+    "monday": "audio/lexicon/monday.mp3",
+    "move": "audio/lexicon/move.mp3",
+    "muscle": "audio/lexicon/muscle.mp3",
+    "muscle-strengthening": "audio/words/muscle-strengthening.mp3",
+    "muscles": "audio/lexicon/muscles.mp3",
+    "my": "audio/lexicon/my.mp3",
+    "need": "audio/lexicon/need.mp3",
+    "now": "audio/lexicon/now.mp3",
+    "of": "audio/lexicon/of.mp3",
+    "on": "audio/lexicon/on.mp3",
+    "or": "audio/lexicon/or.mp3",
+    "organization": "audio/words/organization.mp3",
+    "over": "audio/lexicon/over.mp3",
+    "part": "audio/lexicon/part.mp3",
+    "plan": "audio/lexicon/plan.mp3",
+    "plus": "audio/lexicon/plus.mp3",
+    "prevention": "audio/words/prevention.mp3",
+    "recover": "audio/lexicon/recover.mp3",
+    "recovery": "audio/lexicon/recovery.mp3",
+    "reduce": "audio/lexicon/reduce.mp3",
+    "rep": "audio/lexicon/rep.mp3",
+    "rest": "audio/lexicon/rest.mp3",
+    "risk": "audio/lexicon/risk.mp3",
+    "running": "audio/lexicon/running.mp3",
+    "rushing": "audio/lexicon/rushing.mp3",
+    "sample": "audio/lexicon/sample.mp3",
+    "saturday": "audio/lexicon/saturday.mp3",
+    "schedule": "audio/words/schedule.mp3",
+    "second": "audio/lexicon/second.mp3",
+    "share": "audio/lexicon/share.mp3",
+    "sheng-hung": "audio/lexicon/sheng-hung.mp3",
+    "shows": "audio/lexicon/shows.mp3",
+    "sleep": "audio/lexicon/sleep.mp3",
+    "smart": "audio/lexicon/smart.mp3",
+    "so": "audio/lexicon/so.mp3",
+    "split": "audio/lexicon/split.mp3",
+    "squat": "audio/words/squat.mp3",
+    "stamina": "audio/words/stamina.mp3",
+    "start": "audio/lexicon/start.mp3",
+    "stay": "audio/lexicon/stay.mp3",
+    "stays": "audio/lexicon/stays.mp3",
+    "steady": "audio/lexicon/steady.mp3",
+    "straight": "audio/lexicon/straight.mp3",
+    "strength": "audio/lexicon/strength.mp3",
+    "stretching": "audio/lexicon/stretching.mp3",
+    "sunday": "audio/lexicon/sunday.mp3",
+    "that": "audio/lexicon/that.mp3",
+    "the": "audio/lexicon/the.mp3",
+    "third": "audio/lexicon/third.mp3",
+    "this": "audio/lexicon/this.mp3",
+    "three": "audio/lexicon/three.mp3",
+    "thursday": "audio/lexicon/thursday.mp3",
+    "to": "audio/lexicon/to.mp3",
+    "total": "audio/lexicon/total.mp3",
+    "training": "audio/lexicon/training.mp3",
+    "truly": "audio/lexicon/truly.mp3",
+    "tuesday": "audio/lexicon/tuesday.mp3",
+    "twice": "audio/lexicon/twice.mp3",
+    "two": "audio/lexicon/two.mp3",
+    "up": "audio/lexicon/up.mp3",
+    "wake": "audio/lexicon/wake.mp3",
+    "walking": "audio/lexicon/walking.mp3",
+    "warm": "audio/lexicon/warm.mp3",
+    "warm-up": "audio/lexicon/warm-up.mp3",
+    "ways": "audio/lexicon/ways.mp3",
+    "we": "audio/lexicon/we.mp3",
+    "wednesday": "audio/lexicon/wednesday.mp3",
+    "week": "audio/lexicon/week.mp3",
+    "weekly": "audio/lexicon/weekly.mp3",
+    "weight": "audio/lexicon/weight.mp3",
+    "weights": "audio/lexicon/weights.mp3",
+    "which": "audio/lexicon/which.mp3",
+    "who": "audio/lexicon/who.mp3",
+    "will": "audio/lexicon/will.mp3",
+    "with": "audio/lexicon/with.mp3",
+    "working": "audio/lexicon/working.mp3",
+    "world": "audio/lexicon/world.mp3",
+    "wraps": "audio/lexicon/wraps.mp3",
+    "you": "audio/lexicon/you.mp3",
+    "your": "audio/lexicon/your.mp3"
+  }
 }
