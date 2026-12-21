@@ -1,0 +1,2874 @@
+/* =========================================================
+   G6 Part 3 英文報告跟讀訓練器 — app.js
+   Zero-dependency, offline-friendly, iOS Safari safe
+   ========================================================= */
+
+(() => {
+  'use strict';
+
+  const STORAGE_MASTERED = 'g6.part3.mastered.v1';
+  const STORAGE_PREFS = 'g6.part3.prefs.v1';
+
+  const MEANING_ZH = {
+    'moderate': '中等強度的',
+    'aerobic': '有氧的',
+    'activity': '活動',
+    'muscle-strengthening': '增強肌力的',
+    'cardio': '有氧運動',
+    'organization': '組織',
+    'schedule': '課表、時程',
+    'endurance': '耐力',
+    'stamina': '體力、持久力',
+    'dumbbells': '啞鈴',
+    'bodyweight-squats': '徒手深蹲',
+    'realistic': '切實可行的',
+    'injury': '受傷、傷害',
+    'dynamic': '動態的',
+    'manageable': '能負荷的',
+    'gradually': '逐漸地',
+    'moderate-aerobic-activity': '中等強度的有氧活動',
+  };
+
+  const CLICK_LABELS = {
+    16: { 1: '按一下｜有氧 150–300 min', 2: '再按一下｜肌力 2+ days' },
+    17: { 1: '按一下｜有氧', 2: '再按一下｜肌力' },
+    18: { 1: '按一下｜有氧總計 150 min', 2: '再按一下｜Mon/Thu 肌力', 3: '再按一下｜Sun 休息' },
+  };
+
+  const PRESENTER_TAGS = {
+    s18: '收尾',
+    s19: '交棒給 Hao-Hsin',
+  };
+
+  const PRESENTER_TIPS = {
+    s16: '講到 callout 時，手指一下右側標註框。',
+  };
+
+  const PACE_CHECKPOINTS = {
+    15: 0,
+    16: 14,
+    17: 50,
+    18: 82,
+    19: 126,
+    20: 146,
+    21: 162,
+  };
+  const TARGET_SECONDS = 180;
+  const COMBO_IDS = new Set(['moderate', 'aerobic', 'activity']);
+
+  const DEFAULT_PREFS = {
+    voice: 'en',              // 'en' | 'chisato'
+    speed: 1,                 // 0.75 | 0.85 | 1
+    repeat: false,
+    mode: 'full',             // 'full' | 'cue' | 'blind'
+    showZhDefault: false,
+    showPhoneticDefault: false,
+    drillPause: 2.5,          // 1.5 | 2.5 | 4.0
+    drillTwice: false,
+  };
+
+  const desktopMQ = window.matchMedia('(min-width: 900px)');
+
+  /* ---------- Utilities ---------- */
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatShortTime(sec) {
+    const s = Math.max(0, Math.round(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, '0')}`;
+  }
+
+  function formatZhDuration(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    if (m === 0) return `${r} 秒`;
+    return `${m} 分 ${String(r).padStart(2, '0')} 秒`;
+  }
+
+  function renderSyllables(targetEl, syllablesStr) {
+    targetEl.textContent = '';
+    const tokens = String(syllablesStr || '').split(/(\s+|-)/);
+    for (const tok of tokens) {
+      if (!tok) continue;
+      if (/^[A-Z]{2,}$/.test(tok)) {
+        const span = document.createElement('span');
+        span.className = 'syl-stress';
+        span.textContent = tok;
+        targetEl.appendChild(span);
+      } else {
+        targetEl.appendChild(document.createTextNode(tok));
+      }
+    }
+  }
+
+  /* ---------- Global App State ---------- */
+  const state = {
+    manifest: null,
+    slides: [],
+    sentencesById: new Map(),
+    sentencesBySlide: new Map(),
+    wordsAll: [],           // 17 items (incl. phrase)
+    wordsDrill: [],         // 16 non-phrase boss words
+    wordsById: new Map(),
+    phraseWord: null,
+    wordMatchers: [],       // compiled inline regex matchers for 16 words
+
+    activeTab: 'script',    // 'script' | 'words'
+    currentSlideIdx: 0,     // 0..6 (P15..P21)
+    prefs: { ...DEFAULT_PREFS },
+    mastered: new Set(),
+    storageOk: true,
+
+    // Script UI state
+    openZhSentences: new Set(),
+    peekedSentenceId: null,
+    jumpHighlight: null,    // { slide, wordId }
+
+    // Word Help / Detail state
+    activeWordId: null,
+    activeWordTriggerEl: null,
+    whPhoneticOpen: false,
+    whZhOpen: false,
+    detailPhoneticOpen: false,
+    detailZhOpen: false,
+    wordFilter: 'all',      // 'all' | 'unmastered' | 'mastered'
+    selectedDetailWordId: null,
+
+    // Blind timer state
+    blindRunning: false,
+    blindPaused: false,
+    blindFinished: false,
+    blindHintShown: false,
+    blindElapsedMs: 0,
+    blindStartedAt: 0,
+    blindRafId: null,
+    blindTimerInterval: null,
+    blindMessage: '照自己的速度說。想不起來，隨時可以看提示。',
+    blindWarn: false,
+
+    // Auto-loop drill state
+    drill: {
+      active: false,
+      paused: false,
+      queue: [],
+      index: 0,
+      pass: 1,              // 1 or 2 (if drillTwice)
+      waitingPause: false,
+      pauseTimer: null,
+      pauseEndAt: 0,
+      pauseRemainingMs: 0,
+      currentWordId: null,
+      masteredWhilePlaying: new Set(),
+    },
+
+    // Self-recording state
+    rec: {
+      availability: 'available',
+      phase: 'idle',        // 'idle'|'requesting'|'recording'|'finalizing'|'recorded'
+      stream: null,
+      recorder: null,
+      chunks: [],
+      mimeType: '',
+      blobUrl: null,
+      durationSec: 0,
+      startedAt: 0,
+      timerId: null,
+      recRequestId: 0,
+      message: '',
+    },
+  };
+
+  /* ---------- Polite Live Announcer ---------- */
+  const announcer = $('#live-announcer');
+  let announceTimer = null;
+  function announce(text) {
+    if (!announcer || !text) return;
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    announceTimer = setTimeout(() => {
+      announcer.textContent = text;
+    }, 40);
+  }
+
+  /* ---------- Inline Notice Banner ---------- */
+  let noticeActionHandler = null;
+  let noticeKind = '';
+  function showNotice(text, { actionLabel = '', onAction = null, autoHideMs = 0, kind = '' } = {}) {
+    const box = $('#inline-notice');
+    const txt = $('#inline-notice-text');
+    const act = $('#inline-notice-action');
+    noticeKind = kind;
+    txt.textContent = text;
+    if (actionLabel && typeof onAction === 'function') {
+      act.textContent = actionLabel;
+      act.hidden = false;
+      noticeActionHandler = onAction;
+    } else {
+      act.hidden = true;
+      noticeActionHandler = null;
+    }
+    box.hidden = false;
+    clearTimeout(showNotice._t);
+    if (autoHideMs > 0) {
+      showNotice._t = setTimeout(() => {
+        if (noticeKind === kind) {
+          box.hidden = true;
+          noticeKind = '';
+          noticeActionHandler = null;
+        }
+      }, autoHideMs);
+    }
+  }
+
+  function hideNotice(onlyKind = '') {
+    if (typeof onlyKind === 'string' && onlyKind && noticeKind !== onlyKind) return;
+    clearTimeout(showNotice._t);
+    $('#inline-notice').hidden = true;
+    noticeKind = '';
+    noticeActionHandler = null;
+  }
+
+  /* ---------- Storage Helpers ---------- */
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFS);
+      if (!raw) return { ...DEFAULT_PREFS };
+      const parsed = JSON.parse(raw);
+      return {
+        voice: parsed.voice === 'chisato' ? 'chisato' : 'en',
+        speed: [0.75, 0.85, 1].includes(Number(parsed.speed)) ? Number(parsed.speed) : 1,
+        repeat: Boolean(parsed.repeat),
+        mode: ['full', 'cue', 'blind'].includes(parsed.mode) ? parsed.mode : 'full',
+        showZhDefault: Boolean(parsed.showZhDefault),
+        showPhoneticDefault: Boolean(parsed.showPhoneticDefault),
+        drillPause: [1.5, 2.5, 4.0].includes(Number(parsed.drillPause)) ? Number(parsed.drillPause) : 2.5,
+        drillTwice: Boolean(parsed.drillTwice),
+      };
+    } catch {
+      state.storageOk = false;
+      return { ...DEFAULT_PREFS };
+    }
+  }
+
+  function savePrefs() {
+    try {
+      localStorage.setItem(STORAGE_PREFS, JSON.stringify(state.prefs));
+    } catch {
+      markStorageFailed();
+    }
+  }
+
+  function loadMastered() {
+    const validIds = new Set(state.wordsDrill.map(w => w.id));
+    try {
+      const raw = localStorage.getItem(STORAGE_MASTERED);
+      if (!raw) return new Set();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return new Set();
+      return new Set(arr.filter(id => typeof id === 'string' && validIds.has(id)));
+    } catch {
+      markStorageFailed();
+      return new Set();
+    }
+  }
+
+  function saveMastered() {
+    try {
+      localStorage.setItem(STORAGE_MASTERED, JSON.stringify(Array.from(state.mastered)));
+    } catch {
+      markStorageFailed();
+    }
+  }
+
+  function markStorageFailed() {
+    state.storageOk = false;
+    const warn = $('#storage-warning');
+    if (warn) warn.hidden = false;
+  }
+
+  /* =========================================================
+     Single Centralized AudioManager (Zero Overlap, iOS Safe)
+     ========================================================= */
+  class AudioManager {
+    constructor(audioEl) {
+      this.el = audioEl;
+      this.phase = 'idle';          // 'idle'|'loading'|'playing'|'paused'|'error'
+      this.source = null;           // { type, id, url, label, forceRate }
+      this.requestId = 0;
+      this.captureLocked = false;
+      this.lastBlockedSource = null;
+
+      this.bindEvents();
+    }
+
+    getTargetRate(src = this.source) {
+      if (src && typeof src.forceRate === 'number') return src.forceRate;
+      return state.prefs.speed || 1;
+    }
+
+    applyRate(src = this.source) {
+      const r = this.getTargetRate(src);
+      try {
+        this.el.defaultPlaybackRate = r;
+        this.el.playbackRate = r;
+      } catch {
+        // Ignore rate error before metadata on quirky browsers
+      }
+    }
+
+    bindEvents() {
+      this.el.addEventListener('loadedmetadata', () => {
+        this.applyRate();
+        updateFullTrackProgressUI();
+      });
+
+      this.el.addEventListener('playing', () => {
+        this.applyRate();
+        this.phase = 'playing';
+        hideNotice();
+        syncPlaybackUI();
+      });
+
+      this.el.addEventListener('pause', () => {
+        if (!this.el.paused) return;
+        if (this.phase === 'playing' || this.phase === 'loading') {
+          this.phase = 'paused';
+          syncPlaybackUI();
+        }
+      });
+
+      this.el.addEventListener('timeupdate', () => {
+        updateTransportProgressUI();
+        if (this.source?.type === 'full') {
+          updateFullTrackProgressUI();
+        }
+      });
+
+      this.el.addEventListener('ended', () => {
+        if (state.drill.active && this.source?.type === 'drill-word') {
+          onDrillAudioEnded();
+          return;
+        }
+        const repeatable = this.source && ['slide', 'sentence', 'full'].includes(this.source.type);
+        if (repeatable && state.prefs.repeat && !this.captureLocked) {
+          this.el.currentTime = 0;
+          this.applyRate();
+          const myId = this.requestId;
+          const p = this.el.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(err => this.handlePlayError(err, myId));
+          }
+          return;
+        }
+        this.phase = 'idle';
+        this.source = null;
+        syncPlaybackUI();
+        updateFullTrackProgressUI();
+      });
+
+      this.el.addEventListener('error', () => {
+        if (!this.source) return;
+        this.phase = 'error';
+        if (state.drill.active && this.source.type === 'drill-word') {
+          stopDrill(true);
+        }
+        showNotice('音檔暫時打不開，講稿可以照常練。', { autoHideMs: 5000 });
+        syncPlaybackUI();
+      });
+    }
+
+    play(source, { toggleIfSame = false } = {}) {
+      if (this.captureLocked) {
+        showNotice('錄音中已暫停示範音，停止錄音後即可播放。', { autoHideMs: 3000 });
+        return false;
+      }
+
+      if (
+        toggleIfSame &&
+        this.source &&
+        this.source.type === source.type &&
+        this.source.id === source.id &&
+        this.source.url === source.url
+      ) {
+        if (this.phase === 'playing' || this.phase === 'loading') {
+          this.pause();
+          return true;
+        }
+        if (this.phase === 'paused') {
+          this.resume();
+          return true;
+        }
+      }
+
+      const myId = ++this.requestId;
+      this.source = { ...source };
+      this.phase = 'loading';
+      this.lastBlockedSource = null;
+      hideNotice('autoplay');
+
+      try {
+        this.el.pause();
+      } catch {}
+
+      this.el.src = source.url;
+      this.applyRate(this.source);
+
+      // IMPORTANT (iOS Safari): invoke play() synchronously inside user gesture
+      const playPromise = this.el.play();
+      syncPlaybackUI();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            if (myId !== this.requestId) return;
+            this.applyRate(this.source);
+            this.phase = 'playing';
+            syncPlaybackUI();
+          })
+          .catch(err => this.handlePlayError(err, myId));
+      }
+      return true;
+    }
+
+    resume() {
+      if (!this.source || this.captureLocked) return;
+      const myId = ++this.requestId;
+      this.applyRate(this.source);
+      const p = this.el.play();
+      this.phase = 'loading';
+      syncPlaybackUI();
+      if (p && typeof p.catch === 'function') {
+        p.catch(err => this.handlePlayError(err, myId));
+      }
+    }
+
+    pause() {
+      this.requestId++;
+      try {
+        this.el.pause();
+      } catch {}
+      if (this.source) {
+        this.phase = 'paused';
+      }
+      syncPlaybackUI();
+    }
+
+    stop({ clearSource = true } = {}) {
+      this.requestId++;
+      try {
+        this.el.pause();
+        if (clearSource) {
+          this.el.removeAttribute('src');
+          this.el.load();
+        }
+      } catch {}
+      this.phase = 'idle';
+      this.lastBlockedSource = null;
+      hideNotice('autoplay');
+      if (clearSource) this.source = null;
+      syncPlaybackUI();
+      updateFullTrackProgressUI();
+      updateTransportProgressUI();
+    }
+
+    setRate(speed) {
+      state.prefs.speed = speed;
+      savePrefs();
+      this.applyRate();
+      syncControlButtons();
+      updateFullTrackProgressUI();
+    }
+
+    seekFraction(frac) {
+      if (!this.source || this.source.type !== 'full') return;
+      const dur = Number(this.el.duration);
+      if (!Number.isFinite(dur) || dur <= 0) return;
+      const clamped = Math.min(Math.max(frac, 0), 1);
+      try {
+        this.el.currentTime = clamped * dur;
+      } catch {}
+      updateFullTrackProgressUI();
+    }
+
+    handlePlayError(err, myId) {
+      if (myId !== this.requestId) return;
+      if (err && err.name === 'AbortError') return; // superseded
+      if (err && err.name === 'NotAllowedError') {
+        if (state.drill.active) pauseDrill();
+        this.lastBlockedSource = this.source ? { ...this.source } : null;
+        this.phase = 'paused';
+        showNotice('瀏覽器暫停了自動播放。', {
+          kind: 'autoplay',
+          actionLabel: '點一下繼續播放',
+          onAction: () => {
+            if (state.drill.active && state.drill.paused) {
+              resumeDrill();
+            } else if (this.lastBlockedSource) {
+              this.play(this.lastBlockedSource);
+            }
+          },
+        });
+        syncPlaybackUI();
+        return;
+      }
+      this.phase = 'error';
+      if (state.drill.active) stopDrill(true);
+      showNotice('音檔暫時打不開，講稿可以照常練。', { autoHideMs: 5000 });
+      syncPlaybackUI();
+    }
+  }
+
+  const audio = new AudioManager($('#player'));
+
+  /* ---------- Convenience Play Actions ---------- */
+  function getCurrentSlide() {
+    return state.slides[state.currentSlideIdx] || null;
+  }
+
+  function playCurrentSlide() {
+    if (audio.captureLocked) return;
+    stopDrill(true);
+    const slide = getCurrentSlide();
+    if (!slide) return;
+    const isChisato = state.prefs.voice === 'chisato';
+    const url = isChisato ? slide.audio_chisato : slide.audio_en;
+    const label = `P${slide.slide} 整段`;
+    const isSameSlide = audio.source?.type === 'slide' && audio.source?.id === String(slide.slide);
+    audio.play({ type: 'slide', id: String(slide.slide), url, label }, { toggleIfSame: isSameSlide });
+    announce(audio.phase === 'paused' ? `已暫停 ${label}` : `開始播放 ${label}`);
+  }
+
+  function toggleSentence(sid) {
+    if (audio.captureLocked) return;
+    stopDrill(true);
+    const s = state.sentencesById.get(sid);
+    if (!s) return;
+    const isChisato = state.prefs.voice === 'chisato';
+    const url = isChisato ? s.audio_chisato : s.audio_en;
+    const segIdx = (state.sentencesBySlide.get(s.slide) || []).findIndex(x => x.id === sid) + 1;
+    const label = `P${s.slide} 第 ${segIdx} 段`;
+    audio.play({ type: 'sentence', id: sid, url, label }, { toggleIfSame: true });
+    announce(audio.phase === 'paused' ? `已暫停 ${label}` : `播放 ${label}`);
+  }
+
+  function playWordAudio(wordId, { isDrill = false } = {}) {
+    if (audio.captureLocked) return;
+    const w = state.wordsById.get(wordId);
+    if (!w) return;
+    if (!isDrill) stopDrill(true);
+    audio.play({
+      type: isDrill ? 'drill-word' : 'word',
+      id: w.id,
+      url: w.audio,
+      label: w.display,
+    });
+  }
+
+  function playFullTrack(key) {
+    if (audio.captureLocked) return;
+    stopDrill(true);
+    closeWordHelp(false);
+    const track = state.manifest?.full_tracks?.[key];
+    if (!track) return;
+    audio.play(
+      { type: 'full', id: key, url: track.audio, label: track.label },
+      { toggleIfSame: true }
+    );
+    announce(audio.phase === 'paused' ? `已暫停 ${track.label}` : `播放 ${track.label}`);
+  }
+
+  /* =========================================================
+     Build Word Matchers (16 non-phrase boss words, longest first)
+     ========================================================= */
+  function buildWordMatchers() {
+    // Strip leading/trailing \b carefully & keep exact case-insensitive regex from manifest
+    const ordered = [...state.wordsDrill].sort((a, b) => b.display.length - a.display.length);
+    state.wordMatchers = ordered.map(w => ({
+      word: w,
+      regex: new RegExp(w.match_regex, 'gi'),
+    }));
+  }
+
+  function appendTextWithBossWords(parentEl, text, { highlightWordId = null } = {}) {
+    if (!text) return;
+    // Collect non-overlapping matches across all 16 matchers (longest word first wins)
+    const matches = [];
+    for (const m of state.wordMatchers) {
+      m.regex.lastIndex = 0;
+      let hit;
+      while ((hit = m.regex.exec(text)) !== null) {
+        const start = hit.index;
+        const end = start + hit[0].length;
+        const overlaps = matches.some(existing => !(end <= existing.start || start >= existing.end));
+        if (!overlaps) {
+          matches.push({ start, end, raw: hit[0], word: m.word });
+        }
+        if (hit[0].length === 0) break;
+      }
+    }
+    matches.sort((a, b) => a.start - b.start);
+
+    let cursor = 0;
+    for (const hit of matches) {
+      if (hit.start > cursor) {
+        parentEl.appendChild(document.createTextNode(text.slice(cursor, hit.start)));
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'boss-word';
+      if (highlightWordId && hit.word.id === highlightWordId) {
+        btn.classList.add('is-jump-word');
+      }
+      btn.dataset.word = hit.word.id;
+      btn.setAttribute('aria-expanded', state.activeWordId === hit.word.id ? 'true' : 'false');
+      btn.setAttribute('aria-controls', 'word-help');
+      btn.textContent = hit.raw;
+
+      // Consume immediately-following punctuation so it never orphans at line start
+      let nextCursor = hit.end;
+      const tail = text.slice(hit.end);
+      const punctMatch = tail.match(/^[.,;:!?)]+/);
+      const showInlinePhon = state.prefs.showPhoneticDefault;
+      if (punctMatch || showInlinePhon) {
+        const wrap = document.createElement('span');
+        wrap.className = 'boss-word-wrap';
+        wrap.appendChild(btn);
+        if (punctMatch) {
+          wrap.appendChild(document.createTextNode(punctMatch[0]));
+          nextCursor += punctMatch[0].length;
+        }
+        if (showInlinePhon && hit.word.phonetic_zh) {
+          const phon = document.createElement('span');
+          phon.className = 'boss-phonetic-tag';
+          phon.textContent = hit.word.phonetic_zh;
+          wrap.appendChild(phon);
+        }
+        parentEl.appendChild(wrap);
+      } else {
+        parentEl.appendChild(btn);
+      }
+      cursor = nextCursor;
+    }
+    if (cursor < text.length) {
+      parentEl.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+  }
+
+  /* =========================================================
+     Render Slide Nav, Progress & Script Column
+     ========================================================= */
+  function renderSlideNav() {
+    const pills = $('#slide-pills');
+    const segs = $('#progress-segments');
+    const jumpGrid = $('#jump-grid');
+    pills.textContent = '';
+    segs.textContent = '';
+    jumpGrid.textContent = '';
+
+    state.slides.forEach((sl, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'slide-pill';
+      btn.textContent = `P${sl.slide}`;
+      btn.dataset.slideIdx = String(idx);
+      if (idx === state.currentSlideIdx) {
+        btn.setAttribute('aria-current', 'page');
+      }
+      btn.setAttribute('aria-label', `P${sl.slide} ${sl.title_zh}`);
+      pills.appendChild(btn);
+
+      const seg = document.createElement('div');
+      seg.className = 'progress-seg';
+      if (idx < state.currentSlideIdx) seg.classList.add('done');
+      else if (idx === state.currentSlideIdx) seg.classList.add('current');
+      segs.appendChild(seg);
+
+      const jBtn = document.createElement('button');
+      jBtn.type = 'button';
+      jBtn.className = 'jump-page-btn tabular';
+      jBtn.textContent = `P${sl.slide}`;
+      jBtn.dataset.slideIdx = String(idx);
+      if (idx === state.currentSlideIdx) {
+        jBtn.setAttribute('aria-current', 'page');
+      }
+      jumpGrid.appendChild(jBtn);
+    });
+
+    $('#btn-prev-slide').disabled = state.currentSlideIdx === 0;
+    $('#btn-next-slide').disabled = state.currentSlideIdx === state.slides.length - 1;
+
+    const current = getCurrentSlide();
+    if (current) {
+      $('#btn-mobile-page').textContent = `P${current.slide}`;
+      $('#btn-mobile-page').setAttribute('aria-label', `目前第 ${current.slide} 頁，點擊切換頁面`);
+    }
+
+    const activePill = $('.slide-pill[aria-current="page"]', pills);
+    if (activePill && typeof activePill.scrollIntoView === 'function') {
+      try {
+        activePill.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      } catch {}
+    }
+  }
+
+  function renderCurrentSlide() {
+    const slide = getCurrentSlide();
+    if (!slide) return;
+
+    renderSlideNav();
+
+    const mode = state.prefs.mode;
+    const isBlindHidden = mode === 'blind' && !state.blindHintShown;
+
+    // Slide image
+    const img = $('#slide-img');
+    const fallback = $('#slide-img-fallback');
+    const blindCover = $('#blind-cover');
+    blindCover.hidden = mode !== 'blind';
+    if (mode === 'blind') {
+      img.style.visibility = state.blindHintShown ? 'visible' : 'hidden';
+      blindCover.hidden = state.blindHintShown;
+    } else {
+      img.style.visibility = 'visible';
+      blindCover.hidden = true;
+    }
+    if (img.getAttribute('src') !== slide.image) {
+      fallback.hidden = true;
+      img.src = slide.image;
+      img.alt = `第 ${slide.slide} 頁投影片：${slide.title_zh}`;
+    }
+
+    $('#slide-step-label').textContent = `第 ${state.currentSlideIdx + 1} 頁，共 ${state.slides.length} 頁`;
+    const dur = state.prefs.voice === 'chisato' ? slide.dur_chisato : slide.dur_en;
+    $('#slide-duration-label').textContent = `本頁 ${formatShortTime(dur)}`;
+
+    // Cue summary card (desktop left column)
+    $('#cue-page-tag').textContent = `P${slide.slide}`;
+    $('#cue-sheet-note').textContent = slide.cue_sheet || '';
+    const kwList = $('#slide-keywords');
+    kwList.textContent = '';
+    for (const kw of slide.keywords || []) {
+      const li = document.createElement('li');
+      li.className = 'keyword-chip';
+      li.lang = 'en';
+      li.textContent = kw;
+      kwList.appendChild(li);
+    }
+    $('#slide-zh-summary').textContent = slide.zh_summary || '';
+    $('#slide-zh-details').hidden = mode !== 'full';
+
+    // Show/hide desktop cue summary depending on #word-help & mode
+    syncWordHelpPlacement();
+
+    // Blind timer card placement & visibility
+    const timerCard = $('#timer-card');
+    timerCard.hidden = mode !== 'blind';
+    if (mode === 'blind') {
+      const targetSlot = desktopMQ.matches ? $('#stage-column') : $('#mobile-timer-slot');
+      if (timerCard.parentElement !== targetSlot) {
+        if (desktopMQ.matches) {
+          targetSlot.insertBefore(timerCard, $('#full-tracks-desktop'));
+        } else {
+          targetSlot.appendChild(timerCard);
+        }
+      }
+      renderBlindTimerUI();
+    }
+
+    // Script Header
+    $('#script-page-id').textContent = `P${slide.slide}`;
+    $('#script-title').textContent = slide.title_zh;
+
+    const guide = $('#script-guide');
+    if (mode === 'full') {
+      guide.innerHTML = '先聽一句，再跟著念。卡住就點橘色的字。看到 <span class="breath-inline" aria-hidden="true">/</span>，放鬆肩膀，停半秒。';
+    } else if (mode === 'cue') {
+      guide.textContent = '只看大抄提示試著說出來，卡住了隨時可以點「偷看這一句」。';
+    } else {
+      guide.textContent = state.blindHintShown
+        ? '提示已打開，計時不會中斷。講完直接往下一頁。'
+        : '照自己的速度說。想不起來，隨時可以看提示。';
+    }
+
+    // P15 Chisato note
+    const cNote = $('#chisato-note');
+    if (slide.slide === 15 && state.prefs.voice === 'chisato' && mode === 'full') {
+      cNote.textContent = '千束版多一句開場致謝（Thank you, Yu-Kai!），照原稿念也可以。';
+      cNote.hidden = false;
+    } else {
+      cNote.hidden = true;
+    }
+
+    // Sentences List
+    const list = $('#sentences-list');
+    list.textContent = '';
+
+    const sentences = state.sentencesBySlide.get(slide.slide) || [];
+    const showBlindPlaceholder = mode === 'blind' && !state.blindHintShown;
+
+    if (showBlindPlaceholder) {
+      const box = document.createElement('div');
+      box.className = 'surface-card';
+      const p = document.createElement('p');
+      p.style.margin = '0';
+      p.style.color = 'var(--ink-muted)';
+      p.textContent = '講稿與投影片暫時隱藏中。準備好就開始計時，需要時點「給我提示」。';
+      box.appendChild(p);
+      list.appendChild(box);
+      return;
+    }
+
+    let prevClick = 0;
+    let firstJumpMarked = false;
+    const jumpWordId =
+      state.jumpHighlight && state.jumpHighlight.slide === slide.slide
+        ? state.jumpHighlight.wordId
+        : null;
+
+    sentences.forEach((s, idx) => {
+      // Click marker only when click > 0 and changed (so P18 s09 & s10 don't duplicate!)
+      if (s.click > 0 && s.click !== prevClick) {
+        const label = CLICK_LABELS[slide.slide]?.[s.click] || `按一下（Click ${s.click}）`;
+        const marker = document.createElement('div');
+        marker.className = 'click-marker tag-chamfer';
+        marker.textContent = label;
+        list.appendChild(marker);
+      }
+      prevClick = s.click;
+
+      // Presenter reminder marker (P21 s18/s19 where keywords_on_screen is empty)
+      if (PRESENTER_TAGS[s.id]) {
+        const pTag = document.createElement('div');
+        pTag.className = 'presenter-marker';
+        pTag.textContent = `講者提醒：${PRESENTER_TAGS[s.id]}`;
+        list.appendChild(pTag);
+      }
+
+      const card = document.createElement('article');
+      card.className = 'sentence';
+      card.dataset.sid = s.id;
+      card.setAttribute('aria-label', `P${slide.slide} 第 ${idx + 1} 段`);
+
+      const isPlayingThis = audio.source?.type === 'sentence' && audio.source?.id === s.id;
+      if (isPlayingThis) card.classList.add('is-active');
+
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'sentence-play';
+      playBtn.dataset.play = s.id;
+      playBtn.setAttribute('aria-label', `播放 P${slide.slide} 第 ${idx + 1} 段`);
+      playBtn.textContent = isPlayingThis && audio.phase === 'playing' ? '❚❚' : '▶';
+      card.appendChild(playBtn);
+
+      const body = document.createElement('div');
+      body.className = 'sentence-body';
+
+      // Meta row
+      const meta = document.createElement('div');
+      meta.className = 'sentence-meta-row';
+      const idxSpan = document.createElement('span');
+      idxSpan.className = 'sentence-index';
+      idxSpan.textContent = `第 ${idx + 1} 段`;
+      meta.appendChild(idxSpan);
+
+      const segDur = state.prefs.voice === 'chisato' ? s.dur_chisato : s.dur_en;
+      const durSpan = document.createElement('span');
+      durSpan.className = 'tabular';
+      durSpan.textContent = `${segDur.toFixed(1)}s`;
+      meta.appendChild(durSpan);
+
+      if (isPlayingThis && audio.phase === 'playing') {
+        const badge = document.createElement('span');
+        badge.className = 'sentence-playing-badge';
+        badge.textContent = '播放中';
+        meta.appendChild(badge);
+      }
+      body.appendChild(meta);
+
+      const isCueOrBlindHint = mode === 'cue' || (mode === 'blind' && state.blindHintShown);
+      const isPeeked = state.peekedSentenceId === s.id;
+
+      // Cue chips (shown in cue / blind-hint mode)
+      if (isCueOrBlindHint && Array.isArray(s.keywords_on_screen) && s.keywords_on_screen.length > 0) {
+        const cueRow = document.createElement('div');
+        cueRow.className = 'sentence-cue-only';
+        for (const kw of s.keywords_on_screen) {
+          const chip = document.createElement('span');
+          chip.className = 'keyword-chip';
+          chip.lang = 'en';
+          chip.textContent = kw;
+          cueRow.appendChild(chip);
+        }
+        body.appendChild(cueRow);
+      }
+
+      // Full English text (in full mode OR when peeked in cue/blind mode)
+      if (mode === 'full' || isPeeked) {
+        const p = document.createElement('p');
+        p.className = 'sentence-text';
+        p.lang = 'en';
+
+        let chunks = Array.isArray(s.chunks) && s.chunks.length > 0 ? [...s.chunks] : [s.text];
+        if (s.id === 's01' && state.prefs.voice === 'chisato' && s.text_chisato) {
+          if (s.text_chisato.startsWith('Thank you, Yu-Kai!')) {
+            chunks = ['Thank you, Yu-Kai!', ...chunks];
+          }
+        }
+
+        let markThisCardJump = false;
+        chunks.forEach((chunk, ci) => {
+          if (ci > 0) {
+            p.appendChild(document.createTextNode('\u00A0'));
+            const slash = document.createElement('span');
+            slash.className = 'breath';
+            slash.setAttribute('aria-hidden', 'true');
+            slash.textContent = '/';
+            p.appendChild(slash);
+            p.appendChild(document.createTextNode(' '));
+          }
+          const shouldHighlight = !firstJumpMarked && jumpWordId ? jumpWordId : null;
+          const beforeCount = p.querySelectorAll('.is-jump-word').length;
+          appendTextWithBossWords(p, chunk, { highlightWordId: shouldHighlight });
+          if (shouldHighlight && p.querySelectorAll('.is-jump-word').length > beforeCount) {
+            firstJumpMarked = true;
+            markThisCardJump = true;
+          }
+        });
+
+        if (markThisCardJump) {
+          card.classList.add('is-jump-highlight');
+        }
+        body.appendChild(p);
+      }
+
+      // Presenter tip (P20 callout)
+      if (mode === 'full' && PRESENTER_TIPS[s.id]) {
+        const tip = document.createElement('p');
+        tip.className = 'sentence-presenter-tip';
+        tip.textContent = `小提醒：${PRESENTER_TIPS[s.id]}`;
+        body.appendChild(tip);
+      }
+
+      // Footer action row
+      const footer = document.createElement('div');
+      footer.className = 'sentence-footer-row';
+
+      if (mode === 'full') {
+        const zhOpen = state.openZhSentences.has(s.id);
+        const zhBtn = document.createElement('button');
+        zhBtn.type = 'button';
+        zhBtn.className = 'inline-action-btn';
+        zhBtn.dataset.toggleZh = s.id;
+        zhBtn.setAttribute('aria-expanded', zhOpen ? 'true' : 'false');
+        zhBtn.textContent = zhOpen ? '收起中文' : '看中文';
+        footer.appendChild(zhBtn);
+      } else {
+        const peekBtn = document.createElement('button');
+        peekBtn.type = 'button';
+        peekBtn.className = 'inline-action-btn';
+        peekBtn.dataset.peek = s.id;
+        peekBtn.setAttribute('aria-expanded', isPeeked ? 'true' : 'false');
+        peekBtn.textContent = isPeeked ? '收起這一句' : '偷看這一句';
+        footer.appendChild(peekBtn);
+      }
+
+      body.appendChild(footer);
+
+      if (mode === 'full' && state.openZhSentences.has(s.id)) {
+        const zhP = document.createElement('p');
+        zhP.className = 'sentence-zh';
+        zhP.textContent = s.zh;
+        body.appendChild(zhP);
+      }
+
+      card.appendChild(body);
+      list.appendChild(card);
+    });
+  }
+
+  /* =========================================================
+     Word Help Panel (#word-help) — Relocatable, Non-Modal
+     ========================================================= */
+  function syncWordHelpPlacement() {
+    const wh = $('#word-help');
+    const cueSummary = $('#cue-summary');
+    const isDesktop = desktopMQ.matches;
+
+    if (state.activeTab === 'words' && isDesktop) {
+      wh.hidden = true;
+      cueSummary.hidden = false;
+      return;
+    }
+
+    if (!state.activeWordId) {
+      wh.hidden = true;
+      cueSummary.hidden = !isDesktop || (state.prefs.mode === 'blind' && !state.blindHintShown);
+      return;
+    }
+
+    if (isDesktop && state.activeTab === 'script') {
+      const slot = $('#desktop-help-slot');
+      if (wh.parentElement !== slot) slot.appendChild(wh);
+      cueSummary.hidden = true;
+      wh.hidden = false;
+    } else {
+      // Mobile: place inside .dock above .transport, OR inline fallback if reader < 200px
+      const readerH = $('#reader').clientHeight;
+      if (readerH > 0 && readerH < 200 && state.activeTab === 'script') {
+        const fallback = $('#inline-help-fallback');
+        fallback.hidden = false;
+        if (wh.parentElement !== fallback) fallback.appendChild(wh);
+      } else {
+        $('#inline-help-fallback').hidden = true;
+        const dock = $('#dock');
+        const settingsSheet = $('#settings-sheet');
+        if (wh.parentElement !== dock) dock.insertBefore(wh, settingsSheet);
+      }
+      wh.hidden = false;
+    }
+  }
+
+  function openWordHelp(wordId, { triggerEl = null, playAudio = true, focusReplay = false } = {}) {
+    const w = state.wordsById.get(wordId);
+    if (!w) return;
+
+    const changed = state.activeWordId !== wordId;
+    state.activeWordId = wordId;
+    state.selectedDetailWordId = wordId;
+    if (triggerEl) state.activeWordTriggerEl = triggerEl;
+
+    if (changed) {
+      state.whPhoneticOpen = state.prefs.showPhoneticDefault;
+      state.whZhOpen = state.prefs.showZhDefault;
+      state.detailPhoneticOpen = state.prefs.showPhoneticDefault;
+      state.detailZhOpen = state.prefs.showZhDefault;
+    }
+
+    // Close mobile sheets so dock stays compact
+    closeMobileSheets();
+
+    renderWordHelpContent(w);
+    syncWordHelpPlacement();
+    syncBossWordExpanded();
+
+    if (state.activeTab === 'words') {
+      renderWordsList();
+      renderWordDetailDesktop();
+    }
+
+    if (playAudio && !audio.captureLocked) {
+      playWordAudio(wordId);
+    }
+
+    if (focusReplay && !$('#word-help').hidden) {
+      try {
+        $('#wh-replay').focus({ preventScroll: true });
+      } catch {}
+    }
+
+    // Minimal anti-occlusion scroll on mobile when dock grows
+    if (!desktopMQ.matches && triggerEl) {
+      requestAnimationFrame(() => ensureElementVisibleInReader(triggerEl));
+    }
+  }
+
+  function closeWordHelp(restoreFocus = true) {
+    if (!state.activeWordId) return;
+    const prevTrigger = state.activeWordTriggerEl;
+    state.activeWordId = null;
+    state.activeWordTriggerEl = null;
+    if (audio.source?.type === 'word') {
+      audio.stop();
+    }
+    syncWordHelpPlacement();
+    syncBossWordExpanded();
+    if (restoreFocus && prevTrigger && document.contains(prevTrigger)) {
+      try {
+        prevTrigger.focus({ preventScroll: true });
+      } catch {}
+    }
+  }
+
+  function syncBossWordExpanded() {
+    $$('.boss-word').forEach(btn => {
+      btn.setAttribute('aria-expanded', btn.dataset.word === state.activeWordId ? 'true' : 'false');
+    });
+  }
+
+  function renderWordHelpContent(w) {
+    $('#wh-word').textContent = w.display;
+    $('#wh-phrase-tag').hidden = !w.is_phrase;
+    renderSyllables($('#wh-syllables'), w.syllables);
+    $('#wh-tip').textContent = w.tip ? `避雷提示：${w.tip}` : '';
+
+    const pBtn = $('#wh-toggle-phonetic');
+    const pBox = $('#wh-phonetic-box');
+    pBtn.setAttribute('aria-expanded', state.whPhoneticOpen ? 'true' : 'false');
+    pBox.hidden = !state.whPhoneticOpen;
+    pBox.textContent = `諧音：${w.phonetic_zh || ''}`;
+
+    const zBtn = $('#wh-toggle-zh');
+    const zBox = $('#wh-zh-box');
+    zBtn.setAttribute('aria-expanded', state.whZhOpen ? 'true' : 'false');
+    zBox.hidden = !state.whZhOpen;
+    zBox.textContent = `意思：${MEANING_ZH[w.id] || ''}`;
+
+    // Combo shortcut for moderate / aerobic / activity
+    const comboBtn = $('#wh-combo-btn');
+    comboBtn.hidden = !COMBO_IDS.has(w.id) || !state.phraseWord;
+
+    // Jump chips & master button (especially helpful on mobile words tab)
+    const jumpWrap = $('#wh-jump-wrap');
+    const masterBtn = $('#wh-master-btn');
+    if (state.activeTab === 'words') {
+      jumpWrap.textContent = '';
+      for (const sNum of w.slides || []) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'jump-chip tabular';
+        chip.dataset.jumpSlide = String(sNum);
+        chip.dataset.jumpWord = w.id;
+        chip.textContent = `P${sNum}`;
+        jumpWrap.appendChild(chip);
+      }
+      jumpWrap.hidden = false;
+
+      if (!w.is_phrase) {
+        const isDone = state.mastered.has(w.id);
+        masterBtn.hidden = false;
+        masterBtn.textContent = isDone ? '✓ 已會（點此取消）' : '標記為已會';
+        masterBtn.dataset.wordId = w.id;
+      } else {
+        masterBtn.hidden = true;
+      }
+    } else {
+      jumpWrap.hidden = true;
+      masterBtn.hidden = true;
+    }
+  }
+
+  function ensureElementVisibleInReader(el) {
+    const reader = $('#reader');
+    if (!reader || !el) return;
+    const rRect = reader.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const margin = 24;
+    if (eRect.bottom > rRect.bottom - margin) {
+      reader.scrollBy({ top: eRect.bottom - rRect.bottom + margin, behavior: 'smooth' });
+    } else if (eRect.top < rRect.top + margin) {
+      reader.scrollBy({ top: eRect.top - rRect.top - margin, behavior: 'smooth' });
+    }
+  }
+
+  /* =========================================================
+     Tab 2: 16 Boss Words Drill & Auto-Loop Drill
+     ========================================================= */
+  function renderWordsTab() {
+    renderMasteryProgress();
+    renderComboRow();
+    renderWordsList();
+    renderWordDetailDesktop();
+    syncDrillUI();
+  }
+
+  function renderMasteryProgress() {
+    const total = state.wordsDrill.length; // 16
+    const masteredCount = state.wordsDrill.filter(w => state.mastered.has(w.id)).length;
+    const unmasteredCount = total - masteredCount;
+    const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+
+    $('#mastery-score').textContent = `已會 ${masteredCount} / ${total}`;
+    $('#tab-words-count').textContent = `${masteredCount}/${total}`;
+    $('#mastery-fill').style.width = `${pct}%`;
+    const pb = $('#mastery-progressbar');
+    pb.setAttribute('aria-valuemax', String(total));
+    pb.setAttribute('aria-valuenow', String(masteredCount));
+
+    $('#count-all').textContent = String(total);
+    $('#count-unmastered').textContent = String(unmasteredCount);
+    $('#count-mastered').textContent = String(masteredCount);
+
+    $$('.filter-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.filter === state.wordFilter ? 'true' : 'false');
+    });
+
+    if (!state.storageOk) {
+      $('#storage-warning').hidden = false;
+    }
+  }
+
+  function renderComboRow() {
+    const wrap = $('#combo-row');
+    wrap.textContent = '';
+    const p = state.phraseWord;
+    if (!p) return;
+
+    const card = document.createElement('div');
+    card.className = 'combo-card';
+
+    const tag = document.createElement('span');
+    tag.className = 'combo-tag tag-chamfer';
+    tag.textContent = '連起來念';
+    card.appendChild(tag);
+
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'combo-play';
+    play.setAttribute('aria-label', `播放片語 ${p.display}`);
+    play.textContent = '▶';
+    play.addEventListener('click', () => {
+      stopDrill(true);
+      openWordHelp(p.id, { triggerEl: play, playAudio: true });
+    });
+    card.appendChild(play);
+
+    const info = document.createElement('div');
+    info.className = 'combo-info';
+    const title = document.createElement('p');
+    title.className = 'combo-word';
+    title.lang = 'en';
+    title.textContent = p.display;
+    const syl = document.createElement('p');
+    syl.className = 'combo-syl';
+    syl.lang = 'en';
+    syl.textContent = `${p.syllables}（${MEANING_ZH[p.id] || ''}，額外練習，不算進度）`;
+    info.appendChild(title);
+    info.appendChild(syl);
+    card.appendChild(info);
+
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.className = 'jump-chip tabular';
+    jump.dataset.jumpSlide = '16';
+    jump.dataset.jumpWord = 'moderate';
+    jump.textContent = 'P16';
+    card.appendChild(jump);
+
+    wrap.appendChild(card);
+  }
+
+  function getFilteredWords() {
+    if (state.wordFilter === 'unmastered') {
+      return state.wordsDrill.filter(w => !state.mastered.has(w.id));
+    }
+    if (state.wordFilter === 'mastered') {
+      return state.wordsDrill.filter(w => state.mastered.has(w.id));
+    }
+    return state.wordsDrill;
+  }
+
+  function renderWordsList() {
+    const list = $('#words-list');
+    const emptyBox = $('#words-empty');
+    const emptyText = $('#words-empty-text');
+    const emptyAction = $('#words-empty-action');
+    list.textContent = '';
+
+    const items = getFilteredWords();
+    if (items.length === 0) {
+      emptyBox.hidden = false;
+      if (state.wordFilter === 'unmastered') {
+        emptyText.textContent = '16 個都會了！想複習，點任何一個字就好。';
+        emptyAction.hidden = false;
+      } else if (state.wordFilter === 'mastered') {
+        emptyText.textContent = '念順一個，就按右邊的圈圈標成「已會」。';
+        emptyAction.hidden = true;
+      }
+      return;
+    }
+    emptyBox.hidden = true;
+
+    items.forEach(w => {
+      const globalNum = state.wordsDrill.findIndex(x => x.id === w.id) + 1;
+      const isMastered = state.mastered.has(w.id);
+      const isSelected = state.selectedDetailWordId === w.id;
+      const isDrilling = state.drill.active && state.drill.currentWordId === w.id;
+      const isPlaying =
+        (audio.source?.type === 'word' || audio.source?.type === 'drill-word') &&
+        audio.source?.id === w.id &&
+        audio.phase === 'playing';
+
+      const li = document.createElement('li');
+      li.className = 'word-row';
+      if (isSelected) li.classList.add('is-selected');
+      if (isDrilling) li.classList.add('is-drilling');
+      if (isPlaying) li.classList.add('is-playing');
+
+      const mainBtn = document.createElement('button');
+      mainBtn.type = 'button';
+      mainBtn.className = 'word-row-main';
+      mainBtn.dataset.wordSelect = w.id;
+      mainBtn.setAttribute('aria-label', `播放 ${w.display}，${w.syllables}`);
+
+      const num = document.createElement('span');
+      num.className = 'word-num';
+      num.textContent = String(globalNum).padStart(2, '0');
+
+      const dot = document.createElement('span');
+      dot.className = 'word-play-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.textContent = '▶';
+
+      const textWrap = document.createElement('span');
+      textWrap.className = 'word-row-text';
+      const en = document.createElement('span');
+      en.className = 'word-row-en';
+      en.lang = 'en';
+      en.textContent = w.display;
+      const syl = document.createElement('span');
+      syl.className = 'word-row-syl';
+      syl.lang = 'en';
+      syl.textContent = w.syllables;
+      textWrap.appendChild(en);
+      textWrap.appendChild(syl);
+
+      mainBtn.appendChild(num);
+      mainBtn.appendChild(dot);
+      mainBtn.appendChild(textWrap);
+
+      const mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.className = 'word-master-btn';
+      mBtn.dataset.masterToggle = w.id;
+      mBtn.setAttribute('aria-pressed', isMastered ? 'true' : 'false');
+      mBtn.setAttribute('aria-label', isMastered ? `取消 ${w.display} 已會標記` : `標記 ${w.display} 已會`);
+      mBtn.textContent = isMastered ? '✓' : '○';
+
+      li.appendChild(mainBtn);
+      li.appendChild(mBtn);
+      list.appendChild(li);
+    });
+  }
+
+  function renderWordDetailDesktop() {
+    const empty = $('#word-detail-empty');
+    const wrap = $('#word-detail-content');
+    const w = state.wordsById.get(state.selectedDetailWordId);
+    if (!w) {
+      empty.hidden = false;
+      wrap.hidden = true;
+      return;
+    }
+
+    empty.hidden = true;
+    wrap.hidden = false;
+    wrap.textContent = '';
+
+    const card = document.createElement('div');
+    card.className = 'wd-card';
+
+    const head = document.createElement('div');
+    head.className = 'wd-header';
+    const title = document.createElement('h3');
+    title.className = 'wd-word';
+    title.lang = 'en';
+    title.textContent = w.display;
+
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'btn-solid-teal';
+    replay.textContent = '▶ 聽發音';
+    replay.addEventListener('click', () => {
+      stopDrill(true);
+      playWordAudio(w.id);
+    });
+    head.appendChild(title);
+    head.appendChild(replay);
+    card.appendChild(head);
+
+    const syl = document.createElement('p');
+    syl.className = 'wd-syllables';
+    syl.lang = 'en';
+    renderSyllables(syl, w.syllables);
+    card.appendChild(syl);
+
+    if (w.tip) {
+      const tipBox = document.createElement('div');
+      tipBox.className = 'wd-tip-box';
+      tipBox.textContent = `避雷提示：${w.tip}`;
+      card.appendChild(tipBox);
+    }
+
+    const disc = document.createElement('div');
+    disc.className = 'wh-disclosures';
+
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.className = 'wh-toggle-btn';
+    pBtn.setAttribute('aria-expanded', state.detailPhoneticOpen ? 'true' : 'false');
+    pBtn.textContent = '諧音救命';
+    pBtn.addEventListener('click', () => {
+      state.detailPhoneticOpen = !state.detailPhoneticOpen;
+      renderWordDetailDesktop();
+    });
+
+    const zBtn = document.createElement('button');
+    zBtn.type = 'button';
+    zBtn.className = 'wh-toggle-btn';
+    zBtn.setAttribute('aria-expanded', state.detailZhOpen ? 'true' : 'false');
+    zBtn.textContent = '中文意思';
+    zBtn.addEventListener('click', () => {
+      state.detailZhOpen = !state.detailZhOpen;
+      renderWordDetailDesktop();
+    });
+
+    disc.appendChild(pBtn);
+    disc.appendChild(zBtn);
+    card.appendChild(disc);
+
+    if (state.detailPhoneticOpen) {
+      const pBox = document.createElement('p');
+      pBox.className = 'wh-extra';
+      pBox.textContent = `諧音：${w.phonetic_zh || ''}`;
+      card.appendChild(pBox);
+    }
+
+    if (state.detailZhOpen) {
+      const zBox = document.createElement('p');
+      zBox.className = 'wh-extra';
+      zBox.textContent = `意思：${MEANING_ZH[w.id] || ''}`;
+      card.appendChild(zBox);
+    }
+
+    const foot = document.createElement('div');
+    foot.className = 'wh-footer-actions';
+    for (const sNum of w.slides || []) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'jump-chip tabular';
+      chip.dataset.jumpSlide = String(sNum);
+      chip.dataset.jumpWord = w.is_phrase ? 'moderate' : w.id;
+      chip.textContent = `跳回 P${sNum}`;
+      foot.appendChild(chip);
+    }
+
+    if (!w.is_phrase) {
+      const isDone = state.mastered.has(w.id);
+      const mBtn = document.createElement('button');
+      mBtn.type = 'button';
+      mBtn.className = 'btn-outline';
+      mBtn.textContent = isDone ? '✓ 已會（取消標記）' : '標記為已會';
+      mBtn.addEventListener('click', () => toggleMastered(w.id));
+      foot.appendChild(mBtn);
+    }
+
+    card.appendChild(foot);
+    wrap.appendChild(card);
+  }
+
+  function toggleMastered(wordId) {
+    if (!state.wordsDrill.some(w => w.id === wordId)) return;
+    if (state.mastered.has(wordId)) {
+      state.mastered.delete(wordId);
+      state.drill.masteredWhilePlaying.delete(wordId);
+    } else {
+      state.mastered.add(wordId);
+      if (state.drill.active && state.drill.currentWordId === wordId) {
+        state.drill.masteredWhilePlaying.add(wordId);
+      }
+    }
+    saveMastered();
+    renderMasteryProgress();
+    renderWordsList();
+    renderWordDetailDesktop();
+    if (state.activeWordId === wordId && state.wordsById.has(wordId)) {
+      renderWordHelpContent(state.wordsById.get(wordId));
+    }
+    syncDrillUI();
+  }
+
+  /* ---------- Auto-Loop Drill ---------- */
+  function startDrill() {
+    if (audio.captureLocked) {
+      showNotice('錄音中無法開始自動輪練。', { autoHideMs: 3000 });
+      return;
+    }
+    const queue = state.wordsDrill.filter(w => !state.mastered.has(w.id)).map(w => w.id);
+    if (queue.length === 0) {
+      showNotice('16 個都會了！想複習，點任何一個字就好。', { autoHideMs: 3500 });
+      return;
+    }
+
+    // Never allow repeat & drill simultaneously
+    if (state.prefs.repeat) {
+      state.prefs.repeat = false;
+      savePrefs();
+      syncControlButtons();
+    }
+
+    // Close stale mobile word-help panel before cycling other words
+    closeWordHelp(false);
+
+    clearTimeout(state.drill.pauseTimer);
+    state.drill.active = true;
+    state.drill.paused = false;
+    state.drill.queue = queue;
+    state.drill.index = 0;
+    state.drill.currentWordId = queue[0];
+    state.drill.pass = 1;
+    state.drill.waitingPause = false;
+    state.drill.pauseRemainingMs = 0;
+    state.drill.masteredWhilePlaying.clear();
+
+    announce('開始自動輪練不熟的字');
+    playCurrentDrillWord(queue[0]);
+  }
+
+  function playCurrentDrillWord(preferredId = null) {
+    if (!state.drill.active || state.drill.paused) return;
+    const remaining = state.wordsDrill.filter(w => !state.mastered.has(w.id)).map(w => w.id);
+    if (remaining.length === 0) {
+      stopDrill(true);
+      announce('16 個魔王單字全部完成');
+      showNotice('16 個都會了！想複習，點任何一個字就好。', { autoHideMs: 5000 });
+      return;
+    }
+
+    state.drill.queue = remaining;
+    let id = null;
+    if (preferredId && remaining.includes(preferredId)) {
+      id = preferredId;
+    } else if (state.drill.currentWordId && remaining.includes(state.drill.currentWordId)) {
+      // Preserve current word ID on pass-2 replay and resume after a predecessor is mastered
+      id = state.drill.currentWordId;
+    } else {
+      const safeIdx = state.drill.index >= remaining.length ? 0 : Math.max(0, state.drill.index);
+      id = remaining[safeIdx];
+    }
+
+    state.drill.index = remaining.indexOf(id);
+    state.drill.currentWordId = id;
+    state.selectedDetailWordId = id;
+    state.drill.waitingPause = false;
+    syncDrillUI();
+    renderWordsList();
+    renderWordDetailDesktop();
+    playWordAudio(id, { isDrill: true });
+  }
+
+  function advanceDrillAfterPause() {
+    if (!state.drill.active || state.drill.paused) return;
+    state.drill.waitingPause = false;
+
+    const prevId = state.drill.currentWordId;
+    const masteredMid = state.drill.masteredWhilePlaying.has(prevId) || state.mastered.has(prevId);
+    if (!masteredMid && state.prefs.drillTwice && state.drill.pass === 1) {
+      state.drill.pass = 2;
+      playCurrentDrillWord(prevId);
+      return;
+    }
+
+    // Compute stable successor BEFORE rebuilding queue so mastering mid-drill never skips the next word
+    const oldQueue = state.drill.queue;
+    const oldIdx = oldQueue.indexOf(prevId);
+    let nextId = null;
+    if (oldIdx >= 0) {
+      for (let step = 1; step <= oldQueue.length; step++) {
+        const cand = oldQueue[(oldIdx + step) % oldQueue.length];
+        if (!state.mastered.has(cand)) {
+          nextId = cand;
+          break;
+        }
+      }
+    }
+
+    state.drill.pass = 1;
+    state.drill.currentWordId = null;
+    playCurrentDrillWord(nextId);
+  }
+
+  function onDrillAudioEnded() {
+    if (!state.drill.active || state.drill.paused) return;
+    const ms = Math.round(state.prefs.drillPause * 1000);
+    state.drill.waitingPause = true;
+    state.drill.pauseRemainingMs = ms;
+    state.drill.pauseEndAt = Date.now() + ms;
+
+    syncDrillUI();
+    clearTimeout(state.drill.pauseTimer);
+    state.drill.pauseTimer = setTimeout(advanceDrillAfterPause, ms);
+  }
+
+  function pauseDrill() {
+    if (!state.drill.active || state.drill.paused) return;
+    state.drill.paused = true;
+    if (state.drill.waitingPause) {
+      clearTimeout(state.drill.pauseTimer);
+      state.drill.pauseRemainingMs = Math.max(0, state.drill.pauseEndAt - Date.now());
+    } else if (audio.source?.type === 'drill-word') {
+      audio.pause();
+    }
+    syncDrillUI();
+    announce('輪練已暫停');
+  }
+
+  function resumeDrill() {
+    if (!state.drill.active || !state.drill.paused) return;
+    if (audio.captureLocked) return;
+    state.drill.paused = false;
+    if (state.drill.waitingPause && state.drill.pauseRemainingMs > 0) {
+      state.drill.pauseEndAt = Date.now() + state.drill.pauseRemainingMs;
+      clearTimeout(state.drill.pauseTimer);
+      state.drill.pauseTimer = setTimeout(advanceDrillAfterPause, state.drill.pauseRemainingMs);
+    } else if (state.drill.currentWordId && state.mastered.has(state.drill.currentWordId)) {
+      advanceDrillAfterPause();
+    } else {
+      playCurrentDrillWord(state.drill.currentWordId);
+    }
+    syncDrillUI();
+    announce('繼續輪練');
+  }
+
+  function stopDrill(silent = false) {
+    if (!state.drill.active && !state.drill.pauseTimer) return;
+    clearTimeout(state.drill.pauseTimer);
+    state.drill.pauseTimer = null;
+    state.drill.active = false;
+    state.drill.paused = false;
+    state.drill.waitingPause = false;
+    state.drill.currentWordId = null;
+    if (audio.source?.type === 'drill-word') {
+      audio.stop();
+    }
+    syncDrillUI();
+    renderWordsList();
+    if (!silent) announce('已停止輪練');
+  }
+
+  function syncDrillUI() {
+    const unmasteredCount = state.wordsDrill.filter(w => !state.mastered.has(w.id)).length;
+    const startBtn = $('#btn-drill-start');
+    const pauseBtn = $('#btn-drill-pause');
+    const stopBtn = $('#btn-drill-stop');
+    const status = $('#drill-status');
+
+    if (state.drill.active) {
+      startBtn.hidden = true;
+      pauseBtn.hidden = false;
+      stopBtn.hidden = false;
+      pauseBtn.textContent = state.drill.paused ? '繼續輪練' : '暫停輪練';
+      const w = state.wordsById.get(state.drill.currentWordId);
+      const wordName = w ? w.display : '';
+      if (state.drill.paused) {
+        status.textContent = `已暫停｜${wordName}`;
+      } else if (state.drill.waitingPause) {
+        status.textContent = `換你念：${wordName}（停 ${state.prefs.drillPause} 秒）`;
+      } else {
+        const passLabel = state.prefs.drillTwice ? `（第 ${state.drill.pass}/2 次）` : '';
+        status.textContent = `輪練中：${wordName}${passLabel}`;
+      }
+      status.hidden = false;
+    } else {
+      startBtn.hidden = false;
+      pauseBtn.hidden = true;
+      stopBtn.hidden = true;
+      startBtn.disabled = unmasteredCount === 0;
+      startBtn.textContent = unmasteredCount === 0 ? '全部 16 個都會了' : `開始練不熟的字（${unmasteredCount}）`;
+      status.hidden = true;
+    }
+
+    $$('[data-drill-pause]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.drillPause) === state.prefs.drillPause ? 'true' : 'false');
+    });
+    $('#btn-drill-twice').setAttribute('aria-pressed', state.prefs.drillTwice ? 'true' : 'false');
+  }
+
+  /* =========================================================
+     Blind Timer (Gentle 3-min Count-Up Pacing Gauge)
+     ========================================================= */
+  function renderPaceTicks() {
+    const ticks = $('#pace-ticks');
+    ticks.textContent = '';
+    Object.entries(PACE_CHECKPOINTS).forEach(([slNum, sec]) => {
+      if (sec <= 0 || sec >= TARGET_SECONDS) return;
+      const tick = document.createElement('div');
+      tick.className = 'pace-tick';
+      tick.style.left = `${(sec / TARGET_SECONDS) * 100}%`;
+      tick.title = `P${slNum} 參考 ${formatMMSS(sec)}`;
+      ticks.appendChild(tick);
+    });
+  }
+
+  function startBlindTimer() {
+    state.blindRunning = true;
+    state.blindPaused = false;
+    state.blindFinished = false;
+    state.blindStartedAt = performance.now() - state.blindElapsedMs;
+    state.blindMessage = '穩穩說，換氣沒關係。';
+    state.blindWarn = false;
+    clearInterval(state.blindTimerInterval);
+    state.blindTimerInterval = setInterval(tickBlindTimer, 200);
+    announce('開始盲講計時');
+    renderBlindTimerUI();
+  }
+
+  function pauseBlindTimer() {
+    if (!state.blindRunning || state.blindPaused) return;
+    state.blindElapsedMs = performance.now() - state.blindStartedAt;
+    state.blindPaused = true;
+    clearInterval(state.blindTimerInterval);
+    announce('已暫停計時');
+    renderBlindTimerUI();
+  }
+
+  function resumeBlindTimer() {
+    if (!state.blindRunning || !state.blindPaused) return;
+    state.blindPaused = false;
+    state.blindStartedAt = performance.now() - state.blindElapsedMs;
+    clearInterval(state.blindTimerInterval);
+    state.blindTimerInterval = setInterval(tickBlindTimer, 200);
+    announce('繼續計時');
+    renderBlindTimerUI();
+  }
+
+  function finishBlindTimer() {
+    if (state.blindRunning && !state.blindPaused) {
+      state.blindElapsedMs = performance.now() - state.blindStartedAt;
+    }
+    clearInterval(state.blindTimerInterval);
+    const totalSec = Math.floor(state.blindElapsedMs / 1000);
+    state.blindRunning = false;
+    state.blindPaused = false;
+    state.blindFinished = true;
+    state.blindMessage = `這次說了 ${formatZhDuration(totalSec)}。要再練哪一頁？`;
+    state.blindWarn = false;
+    announce(`結束練習，總共說了 ${formatZhDuration(totalSec)}`);
+    renderBlindTimerUI();
+  }
+
+  function resetBlindTimer() {
+    clearInterval(state.blindTimerInterval);
+    state.blindRunning = false;
+    state.blindPaused = false;
+    state.blindFinished = false;
+    state.blindElapsedMs = 0;
+    state.blindMessage = '照自己的速度說。想不起來，隨時可以看提示。';
+    state.blindWarn = false;
+    renderBlindTimerUI();
+  }
+
+  function tickBlindTimer() {
+    if (!state.blindRunning || state.blindPaused) return;
+    state.blindElapsedMs = performance.now() - state.blindStartedAt;
+    const sec = Math.floor(state.blindElapsedMs / 1000);
+    if (sec >= TARGET_SECONDS) {
+      state.blindMessage = '三分鐘到了，把這句說完就好。';
+      state.blindWarn = true;
+    } else if (sec >= 160) {
+      state.blindMessage = '可以準備收尾了，記得交棒給 Hao-Hsin。';
+      state.blindWarn = true;
+    }
+    renderBlindTimerNumbers();
+  }
+
+  function evaluateBlindSlideAdvance(newSlideNum) {
+    if (state.prefs.mode !== 'blind' || !state.blindRunning || state.blindPaused) return;
+    const expected = PACE_CHECKPOINTS[newSlideNum];
+    if (typeof expected !== 'number') return;
+    const sec = state.blindElapsedMs / 1000;
+    if (sec < TARGET_SECONDS && expected - sec > 12) {
+      state.blindMessage = '時間很夠，下一句可以慢慢說。';
+      state.blindWarn = false;
+      renderBlindTimerNumbers();
+    } else if (sec < 160) {
+      state.blindMessage = '穩穩說，換氣沒關係。';
+      state.blindWarn = false;
+      renderBlindTimerNumbers();
+    }
+  }
+
+  function renderBlindTimerNumbers() {
+    const sec = state.blindElapsedMs / 1000;
+    $('#timer-display').textContent = formatMMSS(sec);
+    const pct = Math.min(100, (sec / TARGET_SECONDS) * 100);
+    const fill = $('#pace-fill');
+    fill.style.width = `${pct}%`;
+    fill.classList.toggle('warn', state.blindWarn);
+    const msg = $('#pace-message');
+    msg.textContent = state.blindMessage;
+    msg.classList.toggle('warn', state.blindWarn);
+  }
+
+  function renderBlindTimerUI() {
+    renderBlindTimerNumbers();
+    const startBtn = $('#btn-timer-start');
+    const pauseBtn = $('#btn-timer-pause');
+    const hintBtn = $('#btn-blind-hint');
+    const finishBtn = $('#btn-timer-finish');
+    const summary = $('#blind-summary');
+
+    if (!state.blindRunning && !state.blindFinished) {
+      startBtn.hidden = false;
+      startBtn.textContent = '準備好了，開始';
+      pauseBtn.hidden = true;
+      hintBtn.hidden = false;
+      finishBtn.hidden = true;
+      summary.hidden = true;
+    } else if (state.blindRunning) {
+      startBtn.hidden = true;
+      pauseBtn.hidden = false;
+      pauseBtn.textContent = state.blindPaused ? '繼續計時' : '暫停計時';
+      hintBtn.hidden = false;
+      finishBtn.hidden = false;
+      summary.hidden = true;
+    } else {
+      startBtn.hidden = false;
+      startBtn.textContent = '再計時一次';
+      pauseBtn.hidden = true;
+      hintBtn.hidden = false;
+      finishBtn.hidden = true;
+      summary.hidden = false;
+      $('#blind-summary-text').textContent = state.blindMessage;
+      const jumps = $('#blind-summary-jumps');
+      jumps.textContent = '';
+      state.slides.forEach((sl, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'jump-chip tabular';
+        b.textContent = `P${sl.slide}`;
+        b.addEventListener('click', () => {
+          setStageMode('full');
+          goToSlide(idx);
+        });
+        jumps.appendChild(b);
+      });
+    }
+
+    hintBtn.setAttribute('aria-pressed', state.blindHintShown ? 'true' : 'false');
+    hintBtn.textContent = state.blindHintShown ? '隱藏提示' : '給我提示';
+  }
+
+  /* =========================================================
+     Shared Mounts: Full Tracks & Self-Recording Widget
+     ========================================================= */
+  function initSharedMounts() {
+    const ftTpl = $('#tpl-full-tracks');
+    $$('[data-mount="full-tracks"]').forEach(mount => {
+      mount.textContent = '';
+      mount.appendChild(ftTpl.content.cloneNode(true));
+      $$('.track-btn', mount).forEach(btn => {
+        btn.addEventListener('click', () => playFullTrack(btn.dataset.fullTrack));
+      });
+      const seek = $('.track-seek', mount);
+      seek.addEventListener('input', () => {
+        audio.seekFraction(Number(seek.value) / 100);
+      });
+    });
+
+    const recTpl = $('#tpl-record');
+    $$('[data-mount="record"]').forEach(mount => {
+      mount.textContent = '';
+      mount.appendChild(recTpl.content.cloneNode(true));
+      $('.record-start-btn', mount).addEventListener('click', startRecording);
+      $('.record-cancel-btn', mount).addEventListener('click', cancelRecordingRequest);
+      $('.record-stop-btn', mount).addEventListener('click', stopRecording);
+      $('.record-play-btn', mount).addEventListener('click', playRecording);
+      $('.record-rerecord-btn', mount).addEventListener('click', startRecording);
+      $('.record-delete-btn', mount).addEventListener('click', deleteRecording);
+    });
+
+    // Check recording availability: ALWAYS check window.isSecureContext first!
+    if (!window.isSecureContext) {
+      state.rec.availability = 'insecure';
+    } else if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      state.rec.availability = 'unsupported';
+    } else {
+      state.rec.availability = 'available';
+    }
+    syncRecordingUI();
+  }
+
+  function updateTransportProgressUI() {
+    const fill = $('#transport-progress-fill');
+    if (!fill) return;
+    const dur = Number(audio.el.duration);
+    const cur = Number(audio.el.currentTime) || 0;
+    const active = audio.source && ['loading', 'playing', 'paused'].includes(audio.phase);
+    if (!active || !Number.isFinite(dur) || dur <= 0) {
+      fill.style.width = '0%';
+      return;
+    }
+    const pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+    fill.style.width = `${pct.toFixed(1)}%`;
+
+    const status = $('#transport-status');
+    if (status && audio.phase === 'playing') {
+      status.textContent = `播放中：${audio.source.label} ${formatShortTime(cur)}/${formatShortTime(dur)}（${audio.getTargetRate()}×）`;
+    }
+  }
+
+  function updateFullTrackProgressUI() {
+    const isFull = audio.source?.type === 'full';
+    const dur = Number(audio.el.duration);
+    const cur = Number(audio.el.currentTime) || 0;
+    const rate = audio.getTargetRate() || 1;
+
+    $$('[data-mount="full-tracks"]').forEach(mount => {
+      $$('.track-btn', mount).forEach(btn => {
+        const active = isFull && audio.source?.id === btn.dataset.fullTrack;
+        btn.classList.toggle('is-active', active);
+        const icon = $('.track-icon', btn);
+        if (icon) {
+          icon.textContent = active && audio.phase === 'playing' ? '❚❚' : '▶';
+        }
+      });
+
+      const prog = $('.track-progress', mount);
+      if (!isFull || !Number.isFinite(dur) || dur <= 0) {
+        prog.hidden = true;
+        return;
+      }
+      prog.hidden = false;
+      const seek = $('.track-seek', mount);
+      seek.value = String((cur / dur) * 100);
+      $('.track-elapsed', mount).textContent = formatShortTime(cur);
+      const rem = Math.max(0, (dur - cur) / rate);
+      $('.track-remaining', mount).textContent = `剩餘 ${formatShortTime(rem)}`;
+    });
+  }
+
+  /* ---------- MediaRecorder Self-Recording State Machine ---------- */
+  function pickRecorderMimeType() {
+    const candidates = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/mp4',
+      'audio/ogg;codecs=opus',
+    ];
+    for (const c of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(c)) return c;
+      } catch {}
+    }
+    return '';
+  }
+
+  function releaseMicStream() {
+    if (state.rec.stream) {
+      state.rec.stream.getTracks().forEach(t => {
+        try { t.stop(); } catch {}
+      });
+      state.rec.stream = null;
+    }
+  }
+
+  function startRecording() {
+    if (state.rec.availability !== 'available') return;
+    if (state.rec.phase === 'recording' || state.rec.phase === 'requesting') return;
+
+    // Stop all playback & drill BEFORE requesting mic
+    stopDrill(true);
+    audio.stop();
+    audio.captureLocked = true;
+    const myRecId = ++state.rec.recRequestId;
+    state.rec.phase = 'requesting';
+    state.rec.message = '';
+    syncRecordingUI();
+    syncPlaybackUI();
+
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        if (myRecId !== state.rec.recRequestId) {
+          stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
+          return;
+        }
+        state.rec.stream = stream;
+        state.rec.chunks = [];
+        const mime = pickRecorderMimeType();
+        state.rec.mimeType = mime;
+
+        let mr;
+        try {
+          mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        } catch {
+          releaseMicStream();
+          state.rec.recorder = null;
+          audio.captureLocked = false;
+          state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+          state.rec.message = '這個瀏覽器暫時無法建立錄音檔，可以用手機內建的錄音程式。';
+          syncRecordingUI();
+          syncPlaybackUI();
+          return;
+        }
+        state.rec.recorder = mr;
+
+        mr.ondataavailable = e => {
+          if (e.data && e.data.size > 0) state.rec.chunks.push(e.data);
+        };
+
+        mr.onstop = () => {
+          const duration = Math.max(0, (Date.now() - state.rec.startedAt) / 1000);
+          releaseMicStream();
+          clearInterval(state.rec.timerId);
+          audio.captureLocked = false;
+
+          if (state.rec.chunks.length === 0) {
+            state.rec.message = '這次沒有錄到聲音，可以再試一次。';
+            state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+          } else {
+            const blob = new Blob(state.rec.chunks, {
+              type: state.rec.mimeType || mr.mimeType || 'audio/webm',
+            });
+            if (blob.size < 200) {
+              state.rec.message = '這次沒有錄到聲音，可以再試一次。';
+              state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+            } else {
+              // Revoke old URL ONLY after new recording succeeds
+              if (state.rec.blobUrl) {
+                try { URL.revokeObjectURL(state.rec.blobUrl); } catch {}
+              }
+              state.rec.blobUrl = URL.createObjectURL(blob);
+              state.rec.durationSec = duration;
+              state.rec.phase = 'recorded';
+              state.rec.message = '';
+              announce('錄音完成，可以點聽聽看');
+            }
+          }
+          state.rec.recorder = null;
+          state.rec.chunks = [];
+          syncRecordingUI();
+          syncPlaybackUI();
+        };
+
+        try {
+          mr.start();
+        } catch {
+          releaseMicStream();
+          state.rec.recorder = null;
+          state.rec.chunks = [];
+          audio.captureLocked = false;
+          state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+          state.rec.message = '無法開始錄音，可以用手機內建的錄音程式。';
+          syncRecordingUI();
+          syncPlaybackUI();
+          return;
+        }
+        state.rec.startedAt = Date.now();
+        state.rec.phase = 'recording';
+        state.rec.message = '';
+        state.rec.timerId = setInterval(updateRecordTimerText, 250);
+        announce('開始錄音');
+        syncRecordingUI();
+      })
+      .catch(err => {
+        if (myRecId !== state.rec.recRequestId) return;
+        audio.captureLocked = false;
+        state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+        if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+          state.rec.message = '麥克風權限已關閉。請在網站設定允許麥克風，再試一次。';
+        } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+          state.rec.message = '找不到可用的麥克風，請檢查裝置或關閉其他錄音程式。';
+        } else {
+          state.rec.message = '無法啟動麥克風，可以用手機內建的錄音程式。';
+        }
+        syncRecordingUI();
+        syncPlaybackUI();
+      });
+  }
+
+  function cancelRecordingRequest() {
+    state.rec.recRequestId++;
+    audio.captureLocked = false;
+    state.rec.message = '';
+    state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+    syncRecordingUI();
+    syncPlaybackUI();
+  }
+
+  function stopRecording() {
+    if (state.rec.phase !== 'recording' || !state.rec.recorder) return;
+    state.rec.phase = 'finalizing';
+    clearInterval(state.rec.timerId);
+    syncRecordingUI();
+    try {
+      state.rec.recorder.stop();
+    } catch {
+      releaseMicStream();
+      audio.captureLocked = false;
+      state.rec.phase = state.rec.blobUrl ? 'recorded' : 'idle';
+      syncRecordingUI();
+      syncPlaybackUI();
+    }
+  }
+
+  function playRecording() {
+    if (!state.rec.blobUrl || audio.captureLocked) return;
+    stopDrill(true);
+    // Forced 1.0x rate (never inherit 0.75x slow setting!)
+    audio.play(
+      { type: 'recording', id: 'self', url: state.rec.blobUrl, label: '我的錄音', forceRate: 1 },
+      { toggleIfSame: true }
+    );
+  }
+
+  function deleteRecording() {
+    if (audio.source?.type === 'recording') audio.stop();
+    if (state.rec.blobUrl) {
+      try { URL.revokeObjectURL(state.rec.blobUrl); } catch {}
+    }
+    state.rec.blobUrl = null;
+    state.rec.durationSec = 0;
+    state.rec.phase = 'idle';
+    state.rec.message = '';
+    syncRecordingUI();
+  }
+
+  function updateRecordTimerText() {
+    const sec = Math.floor((Date.now() - state.rec.startedAt) / 1000);
+    $$('.record-timer').forEach(el => {
+      el.textContent = `錄音中 ${formatMMSS(sec)}`;
+    });
+  }
+
+  function syncRecordingUI() {
+    const av = state.rec.availability;
+    const ph = state.rec.phase;
+    const isPlayingRec = audio.source?.type === 'recording' && audio.phase === 'playing';
+
+    $$('[data-mount="record"]').forEach(mount => {
+      $('.record-insecure', mount).hidden = av !== 'insecure';
+      $('.record-unsupported', mount).hidden = av !== 'unsupported';
+      $('.record-active-ui', mount).hidden = av !== 'available';
+      if (av !== 'available') return;
+
+      const startBtn = $('.record-start-btn', mount);
+      const cancelBtn = $('.record-cancel-btn', mount);
+      const stopBtn = $('.record-stop-btn', mount);
+      const timerWrap = $('.record-timer-wrap', mount);
+      const playback = $('.record-playback', mount);
+      const msg = $('.record-msg', mount);
+
+      startBtn.hidden = ph !== 'idle';
+      cancelBtn.hidden = ph !== 'requesting';
+      stopBtn.hidden = ph !== 'recording';
+      timerWrap.hidden = ph !== 'recording' && ph !== 'finalizing';
+      if (ph === 'finalizing') {
+        $('.record-timer', mount).textContent = '正在整理錄音…';
+      }
+
+      playback.hidden = ph !== 'recorded';
+      if (ph === 'recorded') {
+        $('.record-play-btn', mount).textContent = isPlayingRec ? '❚❚ 暫停' : '聽聽看（1.0×）';
+        $('.record-meta', mount).textContent = `${formatShortTime(state.rec.durationSec)}`;
+      }
+
+      const displayMsg = ph === 'requesting' ? (state.rec.message || '請允許使用麥克風…') : (state.rec.message || '');
+      msg.textContent = displayMsg;
+      msg.hidden = !displayMsg;
+    });
+  }
+
+  /* =========================================================
+     Control Synchronization & Navigation
+     ========================================================= */
+  function syncControlButtons() {
+    $$('[data-voice]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.voice === state.prefs.voice ? 'true' : 'false');
+    });
+    $$('[data-speed]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.speed) === state.prefs.speed ? 'true' : 'false');
+    });
+    $('#btn-repeat').setAttribute('aria-pressed', state.prefs.repeat ? 'true' : 'false');
+
+    $('#btn-pref-phonetic').setAttribute('aria-pressed', state.prefs.showPhoneticDefault ? 'true' : 'false');
+    $('#btn-pref-zh').setAttribute('aria-pressed', state.prefs.showZhDefault ? 'true' : 'false');
+    $('#pref-phonetic-mobile').setAttribute('aria-pressed', state.prefs.showPhoneticDefault ? 'true' : 'false');
+    $('#pref-zh-mobile').setAttribute('aria-pressed', state.prefs.showZhDefault ? 'true' : 'false');
+
+    $$('input[name="stage-mode"]').forEach(input => {
+      input.checked = input.value === state.prefs.mode;
+    });
+  }
+
+  function syncPlaybackUI() {
+    const locked = audio.captureLocked;
+    const playBtn = $('#btn-play-slide');
+    const playIcon = $('#play-slide-icon');
+    const playLabel = $('#play-slide-label');
+    const status = $('#transport-status');
+    const slide = getCurrentSlide();
+
+    playBtn.disabled = locked;
+    const isSlideActive = slide && audio.source?.type === 'slide' && audio.source?.id === String(slide.slide);
+    if (state.activeTab === 'words') {
+      playIcon.textContent = '▶';
+      playLabel.textContent = '回講稿並播放';
+    } else if (isSlideActive && audio.phase === 'playing') {
+      playIcon.textContent = '❚❚';
+      playLabel.textContent = '暫停語音';
+    } else {
+      playIcon.textContent = '▶';
+      playLabel.textContent = '播放整段語音';
+    }
+
+    if (audio.source && (audio.phase === 'playing' || audio.phase === 'loading')) {
+      status.textContent = `播放中：${audio.source.label}（${audio.getTargetRate()}×）`;
+    } else if (audio.source && audio.phase === 'paused') {
+      status.textContent = `已暫停：${audio.source.label}`;
+    } else if (locked) {
+      status.textContent = '錄音中（示範音已鎖定）';
+    } else {
+      status.textContent = '';
+    }
+
+    // Update sentence card active states without full re-render
+    $$('.sentence').forEach(card => {
+      const sid = card.dataset.sid;
+      const active = audio.source?.type === 'sentence' && audio.source?.id === sid;
+      card.classList.toggle('is-active', active);
+      const pBtn = $('.sentence-play', card);
+      if (pBtn) pBtn.textContent = active && audio.phase === 'playing' ? '❚❚' : '▶';
+      const meta = $('.sentence-meta-row', card);
+      const existingBadge = meta ? $('.sentence-playing-badge', meta) : null;
+      if (active && audio.phase === 'playing') {
+        if (!existingBadge && meta) {
+          const b = document.createElement('span');
+          b.className = 'sentence-playing-badge';
+          b.textContent = '播放中';
+          meta.appendChild(b);
+        }
+      } else if (existingBadge) {
+        existingBadge.remove();
+      }
+    });
+
+    updateFullTrackProgressUI();
+    updateTransportProgressUI();
+    syncRecordingUI();
+    if (state.activeTab === 'words') renderWordsList();
+  }
+
+  function closeMobileSheets() {
+    $('#settings-sheet').hidden = true;
+    $('#slide-jump-sheet').hidden = true;
+    $('#btn-settings').setAttribute('aria-expanded', 'false');
+    $('#btn-mobile-page').setAttribute('aria-expanded', 'false');
+  }
+
+  function goToSlide(idx, { preserveJump = false } = {}) {
+    const clamped = Math.max(0, Math.min(state.slides.length - 1, idx));
+    const oldIdx = state.currentSlideIdx;
+    state.currentSlideIdx = clamped;
+    state.peekedSentenceId = null;
+    if (!preserveJump) state.jumpHighlight = null;
+
+    if (audio.source?.type === 'slide' || audio.source?.type === 'sentence') {
+      audio.stop();
+    }
+    audio.lastBlockedSource = null;
+    hideNotice('autoplay');
+    closeWordHelp(false);
+    closeMobileSheets();
+
+    const newSlide = getCurrentSlide();
+    if (clamped > oldIdx && newSlide) {
+      evaluateBlindSlideAdvance(newSlide.slide);
+    }
+
+    renderCurrentSlide();
+    syncPlaybackUI();
+    $('#reader').scrollTop = 0;
+  }
+
+  function setStageMode(mode) {
+    if (!['full', 'cue', 'blind'].includes(mode)) return;
+    state.prefs.mode = mode;
+    savePrefs();
+    state.peekedSentenceId = null;
+    closeWordHelp(false);
+    if (mode !== 'blind') {
+      resetBlindTimer();
+      state.blindHintShown = false;
+    } else {
+      state.blindHintShown = false;
+      resetBlindTimer();
+    }
+    syncControlButtons();
+    renderCurrentSlide();
+  }
+
+  function switchTab(tab) {
+    state.activeTab = tab;
+    const isScript = tab === 'script';
+    $('#tab-script').setAttribute('aria-selected', isScript ? 'true' : 'false');
+    $('#tab-words').setAttribute('aria-selected', isScript ? 'false' : 'true');
+    $('#panel-script').hidden = !isScript;
+    $('#panel-words').hidden = isScript;
+
+    if (isScript) {
+      stopDrill(true);
+    } else {
+      if (audio.source?.type === 'slide' || audio.source?.type === 'sentence') {
+        audio.stop();
+      }
+      renderWordsTab();
+    }
+    audio.lastBlockedSource = null;
+    hideNotice('autoplay');
+    closeWordHelp(false);
+    closeMobileSheets();
+    syncWordHelpPlacement();
+    syncPlaybackUI();
+    $('#reader').scrollTop = 0;
+  }
+
+  function jumpToSlideWithWord(slideNum, wordId) {
+    stopDrill(true);
+    audio.stop();
+    const idx = state.slides.findIndex(sl => sl.slide === Number(slideNum));
+    if (idx < 0) return;
+
+    state.prefs.mode = 'full';
+    savePrefs();
+    state.jumpHighlight = { slide: Number(slideNum), wordId };
+    state.activeTab = 'script';
+    $('#tab-script').setAttribute('aria-selected', 'true');
+    $('#tab-words').setAttribute('aria-selected', 'false');
+    $('#panel-script').hidden = false;
+    $('#panel-words').hidden = true;
+    closeWordHelp(false);
+    closeMobileSheets();
+    syncControlButtons();
+    goToSlide(idx, { preserveJump: true });
+
+    requestAnimationFrame(() => {
+      const target = $('.boss-word.is-jump-word');
+      if (target) ensureElementVisibleInReader(target);
+    });
+  }
+
+  /* =========================================================
+     Event Wiring
+     ========================================================= */
+  function bindEvents() {
+    // Retry manifest
+    $('#btn-retry-manifest').addEventListener('click', loadManifest);
+
+    // Inline notice
+    $('#inline-notice-close').addEventListener('click', () => hideNotice());
+    $('#inline-notice-action').addEventListener('click', () => {
+      const fn = noticeActionHandler;
+      hideNotice();
+      if (fn) fn();
+    });
+
+    // Primary tabs
+    $('#tab-script').addEventListener('click', () => switchTab('script'));
+    $('#tab-words').addEventListener('click', () => switchTab('words'));
+
+    // Slide nav
+    $('#btn-prev-slide').addEventListener('click', () => goToSlide(state.currentSlideIdx - 1));
+    $('#btn-next-slide').addEventListener('click', () => goToSlide(state.currentSlideIdx + 1));
+    $('#slide-pills').addEventListener('click', e => {
+      const btn = e.target.closest('.slide-pill');
+      if (!btn) return;
+      goToSlide(Number(btn.dataset.slideIdx));
+    });
+    $('#jump-grid').addEventListener('click', e => {
+      const btn = e.target.closest('.jump-page-btn');
+      if (!btn) return;
+      goToSlide(Number(btn.dataset.slideIdx));
+    });
+
+    // Mobile LAN info drawer
+    $('#btn-lan-info').addEventListener('click', async () => {
+      const drawer = $('#lan-popover');
+      const next = drawer.hidden;
+      $('#kbd-popover').hidden = true;
+      $('#btn-kbd-help').setAttribute('aria-expanded', 'false');
+      drawer.hidden = !next;
+      $('#btn-lan-info').setAttribute('aria-expanded', next ? 'true' : 'false');
+      if (next) {
+        const urlEl = $('#lan-url-text');
+        const labelEl = $('#lan-popover .lan-label');
+        const hintEl = $('#lan-popover .lan-hint');
+        const host = window.location.hostname || '';
+        const isPrivate =
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host.startsWith('10.') ||
+          host.startsWith('192.168.') ||
+          /^172\.(1[6-9]|2\d|3[0-1])\./.test(host);
+        const isCloud = window.location.protocol === 'https:' || (host && !isPrivate);
+        if (isCloud) {
+          urlEl.textContent = window.location.href.split('#')[0];
+          if (labelEl) labelEl.textContent = '手機永久網址（學校 Wi-Fi / 4G / 5G 皆可用）';
+          if (hintEl) hintEl.textContent = '在手機瀏覽器打開後，可點「加入主畫面」當成 App 使用，且 HTTPS 支援手機網頁錄音！';
+        } else {
+          try {
+            const r = await fetch('/api/info', { cache: 'no-cache' });
+            if (!r.ok) throw new Error('no api');
+            const info = await r.json();
+            urlEl.textContent = info.lan_url || info.local_url || window.location.origin;
+          } catch {
+            urlEl.textContent = window.location.origin || '請先用 Start-Trainer.bat 啟動';
+          }
+        }
+      }
+    });
+    $('#btn-copy-lan').addEventListener('click', async () => {
+      const text = ($('#lan-url-text').textContent || '').trim();
+      if (!text || text.includes('載入')) return;
+      const btn = $('#btn-copy-lan');
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        btn.textContent = '已複製';
+        setTimeout(() => { btn.textContent = '複製網址'; }, 1800);
+      } catch {
+        showNotice(`請手動複製網址：${text}`, { autoHideMs: 4000 });
+      }
+    });
+
+    // Keyboard help drawer
+    $('#btn-kbd-help').addEventListener('click', () => {
+      const drawer = $('#kbd-popover');
+      const next = drawer.hidden;
+      $('#lan-popover').hidden = true;
+      $('#btn-lan-info').setAttribute('aria-expanded', 'false');
+      drawer.hidden = !next;
+      $('#btn-kbd-help').setAttribute('aria-expanded', next ? 'true' : 'false');
+    });
+
+    // Slide image error fallback
+    $('#slide-img').addEventListener('error', () => {
+      $('#slide-img-fallback').hidden = false;
+    });
+
+    // Stage mode radios
+    $$('input[name="stage-mode"]').forEach(input => {
+      input.addEventListener('change', () => {
+        if (input.checked) setStageMode(input.value);
+      });
+    });
+
+    // Blind timer buttons
+    $('#btn-timer-start').addEventListener('click', () => {
+      if (state.blindFinished) resetBlindTimer();
+      startBlindTimer();
+    });
+    $('#btn-timer-pause').addEventListener('click', () => {
+      if (state.blindPaused) resumeBlindTimer();
+      else pauseBlindTimer();
+    });
+    $('#btn-blind-hint').addEventListener('click', () => {
+      state.blindHintShown = !state.blindHintShown;
+      renderCurrentSlide();
+    });
+    $('#btn-timer-finish').addEventListener('click', finishBlindTimer);
+
+    // Sentence list delegation (STRICT non-nested button & selection guard)
+    $('#sentences-list').addEventListener('click', e => {
+      const bossBtn = e.target.closest('.boss-word');
+      if (bossBtn) {
+        e.stopPropagation();
+        openWordHelp(bossBtn.dataset.word, { triggerEl: bossBtn, playAudio: true });
+        return;
+      }
+
+      const playBtn = e.target.closest('.sentence-play');
+      if (playBtn) {
+        e.stopPropagation();
+        toggleSentence(playBtn.dataset.play);
+        return;
+      }
+
+      const zhBtn = e.target.closest('[data-toggle-zh]');
+      if (zhBtn) {
+        e.stopPropagation();
+        const sid = zhBtn.dataset.toggleZh;
+        if (state.openZhSentences.has(sid)) state.openZhSentences.delete(sid);
+        else state.openZhSentences.add(sid);
+        renderCurrentSlide();
+        return;
+      }
+
+      const peekBtn = e.target.closest('[data-peek]');
+      if (peekBtn) {
+        e.stopPropagation();
+        const sid = peekBtn.dataset.peek;
+        state.peekedSentenceId = state.peekedSentenceId === sid ? null : sid;
+        renderCurrentSlide();
+        return;
+      }
+
+      const card = e.target.closest('.sentence');
+      if (!card) return;
+      if (e.target.closest('button,a,input,select,textarea,summary,label')) return;
+      const sel = window.getSelection?.();
+      if (sel && !sel.isCollapsed) return;
+      toggleSentence(card.dataset.sid);
+    });
+
+    // Word Help Panel Controls
+    $('#wh-replay').addEventListener('click', () => {
+      if (state.activeWordId) playWordAudio(state.activeWordId);
+    });
+    $('#wh-close').addEventListener('click', () => closeWordHelp(true));
+    $('#wh-toggle-phonetic').addEventListener('click', () => {
+      state.whPhoneticOpen = !state.whPhoneticOpen;
+      const w = state.wordsById.get(state.activeWordId);
+      if (w) renderWordHelpContent(w);
+    });
+    $('#wh-toggle-zh').addEventListener('click', () => {
+      state.whZhOpen = !state.whZhOpen;
+      const w = state.wordsById.get(state.activeWordId);
+      if (w) renderWordHelpContent(w);
+    });
+    $('#wh-combo-btn').addEventListener('click', () => {
+      if (state.phraseWord) {
+        playWordAudio(state.phraseWord.id);
+      }
+    });
+    $('#wh-master-btn').addEventListener('click', e => {
+      const id = e.currentTarget.dataset.wordId;
+      if (id) toggleMastered(id);
+    });
+
+    // Global jump-chip handler (works in combo row, desktop detail, mobile word-help)
+    document.addEventListener('click', e => {
+      const chip = e.target.closest('.jump-chip[data-jump-slide]');
+      if (!chip) return;
+      jumpToSlideWithWord(chip.dataset.jumpSlide, chip.dataset.jumpWord || null);
+    });
+
+    // Transport Controls
+    $('#btn-play-slide').addEventListener('click', () => {
+      if (state.activeTab === 'words') {
+        switchTab('script');
+      }
+      playCurrentSlide();
+    });
+
+    $$('[data-voice]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextVoice = btn.dataset.voice;
+        if (nextVoice === state.prefs.voice) return;
+        state.prefs.voice = nextVoice;
+        savePrefs();
+        syncControlButtons();
+        // Swap audio cleanly if currently playing slide/sentence
+        if (audio.source?.type === 'slide' || audio.source?.type === 'sentence') {
+          audio.stop();
+        }
+        renderCurrentSlide();
+        syncPlaybackUI();
+      });
+    });
+
+    $$('[data-speed]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.setRate(Number(btn.dataset.speed));
+      });
+    });
+
+    const toggleRepeat = () => {
+      if (state.drill.active) {
+        stopDrill(true);
+      }
+      state.prefs.repeat = !state.prefs.repeat;
+      savePrefs();
+      syncControlButtons();
+      announce(state.prefs.repeat ? '已開啟重複播放' : '已關閉重複播放');
+    };
+    $('#btn-repeat').addEventListener('click', toggleRepeat);
+
+    const togglePrefPhonetic = () => {
+      state.prefs.showPhoneticDefault = !state.prefs.showPhoneticDefault;
+      savePrefs();
+      syncControlButtons();
+      state.whPhoneticOpen = state.prefs.showPhoneticDefault;
+      state.detailPhoneticOpen = state.prefs.showPhoneticDefault;
+      if (state.activeWordId) {
+        const w = state.wordsById.get(state.activeWordId);
+        if (w) renderWordHelpContent(w);
+      }
+      if (state.selectedDetailWordId) renderWordDetailDesktop();
+      renderCurrentSlide();
+      announce(state.prefs.showPhoneticDefault ? '已顯示諧音提示' : '已隱藏諧音提示');
+    };
+    const togglePrefZh = () => {
+      state.prefs.showZhDefault = !state.prefs.showZhDefault;
+      savePrefs();
+      syncControlButtons();
+      state.whZhOpen = state.prefs.showZhDefault;
+      state.detailZhOpen = state.prefs.showZhDefault;
+      state.openZhSentences.clear();
+      if (state.prefs.showZhDefault) {
+        for (const sid of state.sentencesById.keys()) {
+          state.openZhSentences.add(sid);
+        }
+      }
+      if (state.activeWordId) {
+        const w = state.wordsById.get(state.activeWordId);
+        if (w) renderWordHelpContent(w);
+      }
+      if (state.selectedDetailWordId) renderWordDetailDesktop();
+      renderCurrentSlide();
+      announce(state.prefs.showZhDefault ? '已展開中文翻譯' : '已收起中文翻譯');
+    };
+    $('#btn-pref-phonetic').addEventListener('click', togglePrefPhonetic);
+    $('#pref-phonetic-mobile').addEventListener('click', togglePrefPhonetic);
+    $('#btn-pref-zh').addEventListener('click', togglePrefZh);
+    $('#pref-zh-mobile').addEventListener('click', togglePrefZh);
+
+    // Mobile Sheets
+    $('#btn-settings').addEventListener('click', () => {
+      const sheet = $('#settings-sheet');
+      const willOpen = sheet.hidden;
+      closeMobileSheets();
+      if (willOpen) {
+        closeWordHelp(false);
+        sheet.hidden = false;
+        $('#btn-settings').setAttribute('aria-expanded', 'true');
+      }
+    });
+    $('#btn-close-settings').addEventListener('click', closeMobileSheets);
+
+    $('#btn-mobile-page').addEventListener('click', () => {
+      const sheet = $('#slide-jump-sheet');
+      const willOpen = sheet.hidden;
+      closeMobileSheets();
+      if (willOpen) {
+        closeWordHelp(false);
+        sheet.hidden = false;
+        $('#btn-mobile-page').setAttribute('aria-expanded', 'true');
+      }
+    });
+    $('#btn-close-jump').addEventListener('click', closeMobileSheets);
+
+    // Tab 2: Filters & Words List
+    $$('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopDrill(true);
+        state.wordFilter = btn.dataset.filter;
+        renderMasteryProgress();
+        renderWordsList();
+      });
+    });
+
+    $('#words-empty-action').addEventListener('click', () => {
+      state.wordFilter = 'all';
+      renderMasteryProgress();
+      renderWordsList();
+    });
+
+    $('#words-list').addEventListener('click', e => {
+      const mBtn = e.target.closest('[data-master-toggle]');
+      if (mBtn) {
+        e.stopPropagation();
+        toggleMastered(mBtn.dataset.masterToggle);
+        return;
+      }
+      const rowBtn = e.target.closest('[data-word-select]');
+      if (rowBtn) {
+        stopDrill(true);
+        openWordHelp(rowBtn.dataset.wordSelect, { triggerEl: rowBtn, playAudio: true });
+      }
+    });
+
+    // Auto-Loop Drill Controls
+    $('#btn-drill-start').addEventListener('click', startDrill);
+    $('#btn-drill-pause').addEventListener('click', () => {
+      if (state.drill.paused) resumeDrill();
+      else pauseDrill();
+    });
+    $('#btn-drill-stop').addEventListener('click', () => stopDrill(false));
+
+    $$('[data-drill-pause]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.prefs.drillPause = Number(btn.dataset.drillPause);
+        savePrefs();
+        syncDrillUI();
+      });
+    });
+
+    $('#btn-drill-twice').addEventListener('click', () => {
+      state.prefs.drillTwice = !state.prefs.drillTwice;
+      savePrefs();
+      syncDrillUI();
+    });
+
+    // Responsive relocation on breakpoint change
+    desktopMQ.addEventListener('change', () => {
+      syncWordHelpPlacement();
+      renderCurrentSlide();
+      if (state.activeTab === 'words') renderWordDetailDesktop();
+    });
+
+    window.addEventListener('resize', () => {
+      if (!desktopMQ.matches && state.activeWordId) {
+        syncWordHelpPlacement();
+      }
+    });
+
+    // Pause drill cleanly when tab goes to background
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.drill.active && !state.drill.paused) {
+        pauseDrill();
+      }
+    });
+
+    // Keyboard shortcuts (respect native focus & recording lock)
+    document.addEventListener('keydown', e => {
+      if (e.repeat || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (audio.captureLocked) return;
+
+      const active = document.activeElement;
+      const inEditable = active && active.matches('input,textarea,select,[contenteditable="true"]');
+      if (inEditable) return;
+
+      if (e.key === 'Escape') {
+        if (!$('#settings-sheet').hidden || !$('#slide-jump-sheet').hidden) {
+          closeMobileSheets();
+          return;
+        }
+        if (!$('#kbd-popover').hidden) {
+          $('#kbd-popover').hidden = true;
+          $('#btn-kbd-help').setAttribute('aria-expanded', 'false');
+          return;
+        }
+        if (state.activeWordId) {
+          closeWordHelp(true);
+          return;
+        }
+        if (state.drill.active) {
+          stopDrill(false);
+          return;
+        }
+        if (audio.phase === 'playing' || audio.phase === 'loading') {
+          audio.stop();
+          return;
+        }
+        if (state.blindRunning && !state.blindPaused) {
+          pauseBlindTimer();
+        }
+        return;
+      }
+
+      const inControl = active && active.matches('button,a,summary,[role="tab"],[role="radio"]');
+      const inTabOrRadio = active && active.closest('[role="tablist"],[role="radiogroup"],.mode-switch');
+
+      if (e.key === ' ' && !inControl) {
+        e.preventDefault();
+        if (state.drill.active) {
+          if (state.drill.paused) resumeDrill();
+          else pauseDrill();
+          return;
+        }
+        if (audio.source && (audio.phase === 'playing' || audio.phase === 'loading')) {
+          audio.pause();
+          return;
+        }
+        if (audio.source && audio.phase === 'paused') {
+          audio.resume();
+          return;
+        }
+        if (state.activeTab === 'script' && state.prefs.mode === 'blind') {
+          if (!state.blindRunning) {
+            if (state.blindFinished) resetBlindTimer();
+            startBlindTimer();
+          } else if (state.blindPaused) resumeBlindTimer();
+          else pauseBlindTimer();
+          return;
+        }
+        if (state.activeTab === 'script') {
+          playCurrentSlide();
+        }
+        return;
+      }
+
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !inTabOrRadio && state.activeTab === 'script') {
+        e.preventDefault();
+        goToSlide(state.currentSlideIdx + (e.key === 'ArrowRight' ? 1 : -1));
+        return;
+      }
+
+      if ((e.key === 'r' || e.key === 'R') && !inControl) {
+        e.preventDefault();
+        toggleRepeat();
+      }
+    });
+  }
+
+  /* =========================================================
+     Bootstrap
+     ========================================================= */
+  async function loadManifest() {
+    $('#fatal-error').hidden = true;
+    try {
+      const res = await fetch('data/manifest.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+
+      state.manifest = data;
+      state.slides = Array.isArray(data.slides) ? data.slides : [];
+      state.sentencesById = new Map();
+      state.sentencesBySlide = new Map();
+
+      for (const s of data.sentences || []) {
+        state.sentencesById.set(s.id, s);
+        if (!state.sentencesBySlide.has(s.slide)) state.sentencesBySlide.set(s.slide, []);
+        state.sentencesBySlide.get(s.slide).push(s);
+      }
+
+      state.wordsAll = Array.isArray(data.words) ? data.words : [];
+      state.wordsDrill = state.wordsAll.filter(w => !w.is_phrase);
+      state.phraseWord = state.wordsAll.find(w => w.is_phrase) || null;
+      state.wordsById = new Map(state.wordsAll.map(w => [w.id, w]));
+
+      state.prefs = loadPrefs();
+      state.mastered = loadMastered();
+      state.whPhoneticOpen = state.prefs.showPhoneticDefault;
+      state.detailPhoneticOpen = state.prefs.showPhoneticDefault;
+      state.whZhOpen = state.prefs.showZhDefault;
+      state.detailZhOpen = state.prefs.showZhDefault;
+      if (state.prefs.showZhDefault) {
+        for (const sid of state.sentencesById.keys()) {
+          state.openZhSentences.add(sid);
+        }
+      }
+
+      buildWordMatchers();
+      renderPaceTicks();
+      syncControlButtons();
+      renderMasteryProgress();
+      renderCurrentSlide();
+      syncPlaybackUI();
+
+      // Default desktop word detail selection
+      if (state.wordsDrill.length > 0 && !state.selectedDetailWordId) {
+        state.selectedDetailWordId = state.wordsDrill[0].id;
+      }
+    } catch (err) {
+      $('#fatal-error-text').textContent = window.location.protocol === 'file:'
+        ? '偵測到直接開啟 HTML 檔：請雙擊資料夾內的 Start-Trainer.bat 啟動本機網站（瀏覽器會擋住直接讀取本機音檔與講稿）。'
+        : '讀不到講稿，請確認電腦上的練習網站已開啟。';
+      $('#fatal-error').hidden = false;
+      console.error('Failed to load manifest.json:', err);
+    }
+  }
+
+  initSharedMounts();
+  bindEvents();
+  loadManifest();
+})();
