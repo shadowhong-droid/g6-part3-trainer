@@ -2376,9 +2376,10 @@ body {
 /* Slim single-row header */
 .app-header {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   padding: 10px 0 12px;
   margin-bottom: 10px;
   border-bottom: 1px solid var(--hairline);
@@ -2390,11 +2391,16 @@ body {
   letter-spacing: -0.01em;
   margin: 0;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .primary-tabs {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   gap: 6px;
   flex-shrink: 0;
+  width: auto;
 }
 
 .tab-btn {
@@ -2522,17 +2528,49 @@ body {
 
 .mode-row .mode-switch {
   flex: 1;
-  margin-bottom: 0;
+  min-width: 0;
+  margin: 0;
   border: 1px solid var(--hairline);
   background: var(--bg-surface);
   border-radius: var(--radius-pill);
   padding: 3px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+
+.mode-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  height: 34px;
+  margin: 0;
+  min-width: 0;
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .mode-option span {
-  min-height: 32px;
-  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+  padding: 0 6px;
+  font-size: 0.82rem;
+  line-height: 1;
   border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.mode-option:has(input:checked) {
+  background: var(--teal);
+  color: #071113;
+  font-weight: 700;
 }
 
 .btn-collapse-slide {
@@ -2823,12 +2861,51 @@ body {
   }
 
   .transport {
-    gap: 6px;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .transport-page-btn {
+    min-width: 44px;
+    width: auto;
+    height: 42px;
+    padding: 0 8px;
+    font-size: 0.8rem;
+    flex: 0 0 auto;
   }
 
   .transport-play-btn {
-    padding: 0 12px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 42px;
+    padding: 0 10px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .transport-speed-btn {
+    min-width: 46px;
+    height: 42px;
+    padding: 0 6px;
+    font-size: 0.8rem;
+    flex: 0 0 auto;
+  }
+
+  .transport-icon-btn {
+    min-width: 36px;
+    width: 36px;
+    height: 40px;
+    padding: 0;
+    flex: 0 0 auto;
     font-size: 0.9rem;
+  }
+
+  /* Compact single-row mobile tabs */
+  .tab-btn {
+    white-space: nowrap;
   }
 }
