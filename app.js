@@ -490,8 +490,64 @@
     setRate(speed) {
       state.prefs.speed = speed;
       savePrefs();
+
+      const src = this.source;
+      if (src && state.prefs.voice === 'en' && (src.type === 'slide' || src.type === 'sentence')) {
+        const item = src.type === 'slide'
+          ? state.slides.find(x => String(x.slide) === src.id)
+          : state.sentencesById.get(src.id);
+        if (item) {
+          const next = resolveEnAudio(item, speed);
+          if (next.url !== src.url) {
+            const prevDur = Number(this.el.duration);
+            const prevCur = Number(this.el.currentTime) || 0;
+            const frac = (Number.isFinite(prevDur) && prevDur > 0)
+              ? Math.min(Math.max(prevCur / prevDur, 0), 0.99)
+              : 0;
+            const wasPlaying = this.phase === 'playing' || this.phase === 'loading';
+            const myId = ++this.requestId;
+            this.source = { ...src, url: next.url, forceRate: next.forceRate };
+            this.phase = wasPlaying ? 'loading' : 'paused';
+            this.el.src = next.url;
+            this.applyRate(this.source);
+
+            const restorePos = () => {
+              if (myId !== this.requestId) return;
+              const newDur = Number(this.el.duration);
+              if (frac > 0 && Number.isFinite(newDur) && newDur > 0) {
+                try {
+                  this.el.currentTime = frac * newDur;
+                } catch {}
+              }
+              this.applyRate(this.source);
+            };
+            this.el.addEventListener('loadedmetadata', restorePos, { once: true });
+
+            if (wasPlaying && !this.captureLocked) {
+              const p = this.el.play();
+              if (p && typeof p.then === 'function') {
+                p.then(() => {
+                  if (myId !== this.requestId) return;
+                  this.applyRate(this.source);
+                  this.phase = 'playing';
+                  syncPlaybackUI();
+                }).catch(err => this.handlePlayError(err, myId));
+              }
+            }
+            syncControlButtons();
+            syncDurationLabels();
+            syncPlaybackUI();
+            updateFullTrackProgressUI();
+            return;
+          }
+          // Same underlying URL (e.g. 0.85x <-> 0.75x both on audio_en_slow)
+          this.source = { ...src, forceRate: next.forceRate };
+        }
+      }
+
       this.applyRate();
       syncControlButtons();
+      syncDurationLabels();
       updateFullTrackProgressUI();
     }
 
@@ -541,16 +597,64 @@
     return state.slides[state.currentSlideIdx] || null;
   }
 
+  function resolveEnAudio(item, speed = state.prefs.speed || 1) {
+    if (item && item.audio_en_slow) {
+      if (Math.abs(speed - 0.85) < 0.01) {
+        return {
+          url: item.audio_en_slow,
+          forceRate: 1.0,
+          dur: item.dur_en_slow ?? item.dur_en,
+        };
+      }
+      if (Math.abs(speed - 0.75) < 0.01) {
+        const rate = 0.75 / 0.85;
+        return {
+          url: item.audio_en_slow,
+          forceRate: rate,
+          dur: item.dur_en_slow ? item.dur_en_slow / rate : item.dur_en,
+        };
+      }
+    }
+    return {
+      url: item.audio_en,
+      forceRate: undefined,
+      dur: item.dur_en,
+    };
+  }
+
+  function syncDurationLabels() {
+    const slide = getCurrentSlide();
+    if (!slide) return;
+    const isChisato = state.prefs.voice === 'chisato';
+    const slideDur = isChisato ? slide.dur_chisato : resolveEnAudio(slide).dur;
+    const durEl = $('#slide-duration-label');
+    if (durEl && Number.isFinite(slideDur)) {
+      durEl.textContent = `本頁 ${formatShortTime(slideDur)}`;
+    }
+    $$('#sentences-list .sentence[data-sid]').forEach(card => {
+      const s = state.sentencesById.get(card.dataset.sid);
+      if (!s) return;
+      const segDur = isChisato ? s.dur_chisato : resolveEnAudio(s).dur;
+      const span = $('.sentence-meta-row .tabular', card);
+      if (span && Number.isFinite(segDur)) {
+        span.textContent = `${segDur.toFixed(1)}s`;
+      }
+    });
+  }
+
   function playCurrentSlide() {
     if (audio.captureLocked) return;
     stopDrill(true);
     const slide = getCurrentSlide();
     if (!slide) return;
     const isChisato = state.prefs.voice === 'chisato';
-    const url = isChisato ? slide.audio_chisato : slide.audio_en;
+    const resolved = isChisato ? { url: slide.audio_chisato, forceRate: undefined } : resolveEnAudio(slide);
     const label = `P${slide.slide} 整段`;
     const isSameSlide = audio.source?.type === 'slide' && audio.source?.id === String(slide.slide);
-    audio.play({ type: 'slide', id: String(slide.slide), url, label }, { toggleIfSame: isSameSlide });
+    audio.play(
+      { type: 'slide', id: String(slide.slide), url: resolved.url, label, forceRate: resolved.forceRate },
+      { toggleIfSame: isSameSlide }
+    );
     announce(audio.phase === 'paused' ? `已暫停 ${label}` : `開始播放 ${label}`);
   }
 
@@ -560,10 +664,13 @@
     const s = state.sentencesById.get(sid);
     if (!s) return;
     const isChisato = state.prefs.voice === 'chisato';
-    const url = isChisato ? s.audio_chisato : s.audio_en;
+    const resolved = isChisato ? { url: s.audio_chisato, forceRate: undefined } : resolveEnAudio(s);
     const segIdx = (state.sentencesBySlide.get(s.slide) || []).findIndex(x => x.id === sid) + 1;
     const label = `P${s.slide} 第 ${segIdx} 段`;
-    audio.play({ type: 'sentence', id: sid, url, label }, { toggleIfSame: true });
+    audio.play(
+      { type: 'sentence', id: sid, url: resolved.url, label, forceRate: resolved.forceRate },
+      { toggleIfSame: true }
+    );
     announce(audio.phase === 'paused' ? `已暫停 ${label}` : `播放 ${label}`);
   }
 
@@ -825,7 +932,7 @@
     }
 
     $('#slide-step-label').textContent = `第 ${state.currentSlideIdx + 1} 頁，共 ${state.slides.length} 頁`;
-    const dur = state.prefs.voice === 'chisato' ? slide.dur_chisato : slide.dur_en;
+    const dur = state.prefs.voice === 'chisato' ? slide.dur_chisato : resolveEnAudio(slide).dur;
     $('#slide-duration-label').textContent = `本頁 ${formatShortTime(dur)}`;
 
     // Cue summary card (desktop left column)
@@ -972,7 +1079,7 @@
       idxSpan.textContent = `第 ${idx + 1} 段`;
       meta.appendChild(idxSpan);
 
-      const segDur = state.prefs.voice === 'chisato' ? s.dur_chisato : s.dur_en;
+      const segDur = state.prefs.voice === 'chisato' ? s.dur_chisato : resolveEnAudio(s).dur;
       const durSpan = document.createElement('span');
       durSpan.className = 'tabular';
       durSpan.textContent = `${segDur.toFixed(1)}s`;
