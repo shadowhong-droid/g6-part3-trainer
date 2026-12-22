@@ -36,8 +36,8 @@
   };
 
   const PRESENTER_TAGS = {
-    s18: '收尾',
-    s19: '交棒給 Hao-Hsin',
+    s19: '收尾',
+    s20: '交棒給 Hao-Hsin',
   };
 
   const PRESENTER_TIPS = {
@@ -322,6 +322,10 @@
     applyRate(src = this.source) {
       const r = this.getTargetRate(src);
       try {
+        // Keep natural vocal timbre without chipmunk/robotic pitch shift
+        this.el.preservesPitch = true;
+        this.el.mozPreservesPitch = true;
+        this.el.webkitPreservesPitch = true;
         this.el.defaultPlaybackRate = r;
         this.el.playbackRate = r;
       } catch {
@@ -649,11 +653,14 @@
     closeWordHelp(false);
     const track = state.manifest?.full_tracks?.[key];
     if (!track) return;
+    const isChisato = state.prefs.voice === 'chisato';
+    const url = isChisato ? track.audio : (track.audio_en || track.audio);
+    const label = isChisato ? `${track.label}（千束）` : `${track.label}（美式男聲 HD）`;
     audio.play(
-      { type: 'full', id: key, url: track.audio, label: track.label },
+      { type: 'full', id: key, url, label },
       { toggleIfSame: true }
     );
-    announce(audio.phase === 'paused' ? `已暫停 ${track.label}` : `播放 ${track.label}`);
+    announce(audio.phase === 'paused' ? `已暫停 ${label}` : `播放 ${label}`);
   }
 
   /* =========================================================
@@ -875,8 +882,8 @@
     if (state.prefs.voice === 'chisato' && mode === 'full') {
       cNote.textContent =
         slide.slide === 15
-          ? '千束 v4 音檔為前版錄製（且多一句 Thank you, Yu-Kai!），文字已更新為最新講稿；要聽 100% 新講稿語音請切回「美式男聲」。'
-          : '千束 v4 音檔為前版錄製，文字已更新為最新講稿；要聽 100% 新講稿語音請切回「美式男聲」。';
+          ? '千束 v4 音檔為前版錄製（且多一句 Thank you, Yu-Kai!），文字已更新為最新講稿；要聽 48kHz 無電音新講稿請切回「美式男聲 HD」。'
+          : '千束 v4 音檔為前版錄製，文字已更新為最新講稿；要聽 48kHz 無電音新講稿請切回「美式男聲 HD」。';
       cNote.hidden = false;
     } else {
       cNote.hidden = true;
@@ -1988,7 +1995,26 @@
     }
   }
 
+  function syncFullTrackLabels() {
+    const isChisato = state.prefs.voice === 'chisato';
+    const tracks = state.manifest?.full_tracks || {};
+    $$('#full-tracks-desktop .meta-note, #settings-sheet .meta-note').forEach(el => {
+      el.textContent = isChisato ? '千束原檔時長' : '美式男聲 HD';
+    });
+    $$('[data-mount="full-tracks"] .track-btn').forEach(btn => {
+      const key = btn.dataset.fullTrack;
+      const track = tracks[key];
+      if (!track) return;
+      const durSec = isChisato ? track.dur : (track.dur_en || track.dur);
+      const durEl = $('.track-dur', btn);
+      if (durEl && Number.isFinite(durSec)) {
+        durEl.textContent = formatShortTime(durSec);
+      }
+    });
+  }
+
   function updateFullTrackProgressUI() {
+    syncFullTrackLabels();
     const isFull = audio.source?.type === 'full';
     const dur = Number(audio.el.duration);
     const cur = Number(audio.el.currentTime) || 0;
@@ -2276,6 +2302,7 @@
     $$('input[name="stage-mode"]').forEach(input => {
       input.checked = input.value === state.prefs.mode;
     });
+    syncFullTrackLabels();
   }
 
   function syncPlaybackUI() {
