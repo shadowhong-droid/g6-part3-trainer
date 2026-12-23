@@ -25,7 +25,7 @@
     'squats': '深蹲',
     'prevention': '預防',
     'injury': '受傷、傷害',
-    'dynamic': '動態的',
+    'reduce': '降低、減少',
     'controlled': '受控制的、穩定的',
     'gradually': '逐漸地',
     'moderate-aerobic-activity': '中等強度的有氧活動',
@@ -38,12 +38,12 @@
   };
 
   const PRESENTER_TAGS = {
-    s29: '收尾',
-    s30: '交棒給 Hao-Hsin',
+    s25: '收尾',
+    s26: '交棒給 Hao-Hsin',
   };
 
   const PRESENTER_TIPS = {
-    s24: '講到 squats 時，手指一下右側深蹲姿勢標註框。',
+    s22: '講到 squats 時，手指一下右側深蹲姿勢標註框。',
   };
 
   const PACE_CHECKPOINTS = {
@@ -1422,7 +1422,7 @@
       }
       prevClick = s.click;
 
-      // Presenter reminder marker (P21 s29/s30 where keywords_on_screen is empty)
+      // Presenter reminder marker (P21 s25/s26 where keywords_on_screen is empty)
       if (PRESENTER_TAGS[s.id]) {
         const pTag = document.createElement('div');
         pTag.className = 'presenter-marker';
