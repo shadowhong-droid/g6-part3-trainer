@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>G6 Part 3 英文報告跟讀訓練器｜Exercise: Move Smart</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1E21'/%3E%3Cpath d='M5 5h18l4 4v18H5z' fill='%23E76F51'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='700' text-anchor='middle' fill='%230B171A'%3E03%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -224,6 +224,20 @@
                 <p class="script-guide" id="script-guide">點句子中任一單字立即發音 · 橘線為重點難字 · 點 ▶ 聽整句</p>
                 <p class="chisato-note" id="chisato-note" hidden></p>
               </div>
+
+              <!-- Custom Selection Playlist Bar (hidden when 0 selected) -->
+              <div class="selection-bar" id="selection-bar" hidden role="region" aria-label="已選段落連播控制">
+                <span class="selection-count tabular" id="selection-count">已選 0 句</span>
+                <button type="button" class="sel-play-btn" id="btn-sel-play">▶ 連播已選</button>
+                <button type="button" class="sel-opt-btn" id="btn-sel-loop" aria-pressed="false">↻ 循環</button>
+                <button type="button" class="sel-clear-btn" id="btn-sel-clear">清除</button>
+              </div>
+
+              <!-- Compact Segment Jump Bar (shown when slide has >= 2 sentences) -->
+              <nav class="seg-jump-bar" id="seg-jump-bar" hidden aria-label="本頁句子快速跳轉">
+                <div class="seg-jump-pills" id="seg-jump-pills"></div>
+                <button type="button" class="seg-select-page-btn" id="btn-select-page">全選本頁</button>
+              </nav>
 
               <!-- Sentence Cards Container -->
               <div class="sentences-list" id="sentences-list"></div>
@@ -530,6 +544,6 @@
     </div>
   </template>
 
-  <script src="app.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
 </body>
 </html>

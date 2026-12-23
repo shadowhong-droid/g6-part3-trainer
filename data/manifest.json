@@ -2,7 +2,7 @@
   "meta": {
     "title": "G6 Part 3 英文報告跟讀訓練器｜Exercise, Move Smart (P15–P21)",
     "presenter": "王盛弘 (Sheng-Hung)",
-    "generated_at": "2026-12-22T18:23:15+08:00",
+    "generated_at": "2026-12-23T17:20:41+08:00",
     "voices": {
       "chisato": {
         "label": "千束 v4 48k",
@@ -10,9 +10,10 @@
       },
       "en": {
         "label": "美式男聲 HD",
-        "description": "Kokoro Local Neural (am_fenrir · 48kHz 192kbps 零電音 · 原生 0.85×)",
+        "description": "Kokoro Local Neural (am_fenrir · v2_semicolon 停頓 · 48kHz 192kbps 零電音 · 原生 0.85×)",
         "voice_id": "am_fenrir",
         "engine": "kokoro-onnx (kokoro-v1.0.onnx)",
+        "pause_method": "v2_semicolon (sent 0.72s / slow 0.78s / slide 1.15s / shadow 2.20s)",
         "rate_sentence": "1.0",
         "rate_sentence_slow": "0.85",
         "rate_word": "1.0"
@@ -25,14 +26,14 @@
       "audio": "audio/chisato_full/00_Slides15-21_Full_Slow.mp3",
       "dur": 148.84,
       "audio_en": "audio/slides_en/full_all.mp3",
-      "dur_en": 116.95
+      "dur_en": 118.8
     },
     "shadowing_slow": {
       "label": "Shadowing 跟讀版（加長停頓）",
       "audio": "audio/chisato_full/00_Slides15-21_Shadowing_Slow.mp3",
       "dur": 170.92,
       "audio_en": "audio/slides_en/shadowing_all.mp3",
-      "dur_en": 147.5
+      "dur_en": 161.34
     }
   },
   "slides": [
@@ -49,16 +50,16 @@
       ],
       "audio_chisato": "audio/chisato_slides/Slide15_Intro.mp3",
       "audio_en": "audio/slides_en/P15.mp3",
+      "audio_en_slow": "audio/slides_en_slow/P15.mp3",
       "dur_chisato": 11.25,
-      "dur_en": 8.14,
+      "dur_en": 8.38,
+      "dur_en_slow": 9.47,
       "sentence_ids": [
         "s01",
         "s02"
       ],
       "zh_summary": "大家好，我是盛弘，接下來由我介紹第三部分：運動，聰明地動。我會分享每週運動計畫與預防受傷的方法。",
-      "cue_sheet": "開始於 00:00 · 單段開場（切回「美式標準」可聽 100% 最新講稿語音）",
-      "audio_en_slow": "audio/slides_en_slow/P15.mp3",
-      "dur_en_slow": 9.31
+      "cue_sheet": "開始於 00:00 · 單段開場（2 句 · 切回「美式男聲 HD」聽 100% 最新講稿）"
     },
     {
       "slide": 16,
@@ -68,25 +69,27 @@
       "keywords": [
         "How Much Exercise Do We Need? (WHO)",
         "150–300 min / week",
-        "Moderate Aerobic",
-        "30 min × 5 days",
+        "Moderate Aerobic (中等強度有氧)",
+        "Heart & Lung Endurance",
+        "Example: 30 min × 5 days = 150 min / week",
         "2+ days / week",
-        "Muscle Strengthening",
+        "Muscle Strengthening (肌力訓練)",
         "All Major Muscle Groups"
       ],
       "audio_chisato": "audio/chisato_slides/Slide16_WHO_Goals.mp3",
       "audio_en": "audio/slides_en/P16.mp3",
+      "audio_en_slow": "audio/slides_en_slow/P16.mp3",
       "dur_chisato": 29.38,
-      "dur_en": 26.22,
+      "dur_en": 25.05,
+      "dur_en_slow": 28.26,
       "sentence_ids": [
         "s03",
         "s04",
-        "s05"
+        "s05",
+        "s06"
       ],
-      "zh_summary": "根據世界衛生組織（WHO），成人有兩個明確的每週運動目標。第一，每週 150 到 300 分鐘的中等強度有氧運動以培養心肺耐力，例如每天 30 分鐘做 5 天等於每週 150 分鐘，也能拆開配合時間表。第二，每週至少 2 天訓練所有主要肌群的肌力訓練。",
-      "cue_sheet": "開始於 00:12 · 2 次 Click：[Click 1] 有氧目標 150–300 min → [Click 2] 肌力 2+ days",
-      "audio_en_slow": "audio/slides_en_slow/P16.mp3",
-      "dur_en_slow": 29.0
+      "zh_summary": "根據世界衛生組織（WHO），成人有兩個明確的每週運動目標。第一，每週 150 到 300 分鐘的中等強度有氧運動以培養心肺耐力；例如每天 30 分鐘做 5 天等於每週 150 分鐘。第二，每週至少 2 天訓練所有主要肌群的肌力訓練。",
+      "cue_sheet": "開始於 00:12 · 2 次 Click：[Click 1] 有氧目標 150–300 min → [Click 2] 肌力 2+ days"
     },
     {
       "slide": 17,
@@ -95,26 +98,27 @@
       "image": "slides/P17.png",
       "keywords": [
         "Cardio vs. Strength",
-        "Jogging",
+        "Jogging / Running",
         "Heart & Lung Endurance",
-        "Daily Stamina",
+        "Steady Daily Stamina",
         "Dumbbell Training",
         "Muscle & Joint Strength",
-        "Daily Life"
+        "Builds Strength for Daily Life"
       ],
       "audio_chisato": "audio/chisato_slides/Slide17_Cardio_vs_Strength.mp3",
       "audio_en": "audio/slides_en/P17.mp3",
-      "dur_chisato": 25.29,
-      "dur_en": 14.24,
-      "sentence_ids": [
-        "s06",
-        "s07",
-        "s08"
-      ],
-      "zh_summary": "要真正維持健康，兩種運動都需要。有氧運動（像慢跑或跑步）培養心肺耐力與穩定的日常體力；肌力訓練（像啞鈴訓練）培養日常生活所需的肌肉與關節力量。",
-      "cue_sheet": "開始於 00:42 · 2 次 Click：[Click 1] 左側有氧 Cardio → [Click 2] 右側肌力 Strength",
       "audio_en_slow": "audio/slides_en_slow/P17.mp3",
-      "dur_en_slow": 15.82
+      "dur_chisato": 25.29,
+      "dur_en": 15.66,
+      "dur_en_slow": 17.58,
+      "sentence_ids": [
+        "s07",
+        "s08",
+        "s09",
+        "s10"
+      ],
+      "zh_summary": "要真正維持健康，兩種運動都需要。有氧運動（像慢跑或跑步）能改善心肺耐力；肌力訓練（像舉啞鈴）能讓肌肉與關節更強壯。兩者都對日常生活很有幫助。",
+      "cue_sheet": "開始於 00:42 · 2 次 Click：[Click 1] 左側有氧 Cardio → [Click 2] 右側肌力 Strength"
     },
     {
       "slide": 18,
@@ -123,26 +127,34 @@
       "image": "slides/P18.png",
       "keywords": [
         "Sample 150-min Weekly Plan",
-        "Mon/Thu Full-Body Strength",
+        "Moderate Aerobic (150 min)",
+        "Full-Body Strength (2 Days)",
+        "Rest (1 Day)",
+        "Mon/Thu: Strength · Full-Body · All Groups",
         "Tue Jog / Wed Brisk Walk / Fri Cycling (30 min)",
-        "Sat Ball/Hike (60 min)",
-        "Sun Full Rest",
+        "Sat: 60 min · Ball / Hike · Moderate",
+        "Sun: Full Rest & Light Stretch · Recovery",
         "Total = 150 min"
       ],
       "audio_chisato": "audio/chisato_slides/Slide18_Weekly_Plan.mp3",
       "audio_en": "audio/slides_en/P18.mp3",
-      "dur_chisato": 35.05,
-      "dur_en": 29.93,
-      "sentence_ids": [
-        "s09",
-        "s10",
-        "s11",
-        "s12"
-      ],
-      "zh_summary": "這是一份每週 150 分鐘的示範計畫，同時達成兩項目標。看底下的有氧總計：週二慢跑、週三快走、週五騎單車各 30 分鐘，加上週六 60 分鐘中等強度球類或健行，合計 150 分鐘。週一和週四是全身肌力日，一週練兩次主要肌群；週日則是完全休息加輕鬆伸展。",
-      "cue_sheet": "開始於 01:09 · 3 次 Click：[Click 1] 有氧總計 150 min → [Click 2] Mon/Thu 肌力 → [Click 3] Sun 休息",
       "audio_en_slow": "audio/slides_en_slow/P18.mp3",
-      "dur_en_slow": 33.47
+      "dur_chisato": 35.05,
+      "dur_en": 33.3,
+      "dur_en_slow": 37.03,
+      "sentence_ids": [
+        "s11",
+        "s12",
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19"
+      ],
+      "zh_summary": "這是一份同時達成兩項目標的 150 分鐘每週示範計畫。週二慢跑、週三快走、週五騎單車各 30 分鐘，週六球類運動或健行 60 分鐘，合計 150 分鐘中等強度有氧運動。週一與週四做全身肌力訓練，每週覆蓋所有主要肌群兩次；週日休息恢復。",
+      "cue_sheet": "開始於 01:09 · 3 次 Click：[Click 1] 有氧總計 150 min → [Click 2] Mon/Thu 肌力 → [Click 3] Sun 休息"
     },
     {
       "slide": 19,
@@ -156,16 +168,17 @@
       ],
       "audio_chisato": "audio/chisato_slides/Slide19_Habit1_WarmUp.mp3",
       "audio_en": "audio/slides_en/P19.mp3",
-      "dur_chisato": 14.55,
-      "dur_en": 9.72,
-      "sentence_ids": [
-        "s13",
-        "s14"
-      ],
-      "zh_summary": "以下有三個降低受傷風險的方法。第一，運動前花 5 到 10 分鐘做動態暖身（像輕鬆慢跑），喚醒肌肉與關節。",
-      "cue_sheet": "開始於 01:44 · 無額外 Click · 強調 dynamic warm-up 與 5 to 10 minutes",
       "audio_en_slow": "audio/slides_en_slow/P19.mp3",
-      "dur_en_slow": 10.96
+      "dur_chisato": 14.55,
+      "dur_en": 10.34,
+      "dur_en_slow": 11.5,
+      "sentence_ids": [
+        "s20",
+        "s21",
+        "s22"
+      ],
+      "zh_summary": "以下有三個降低受傷風險的方法。第一，做 5 到 10 分鐘的動態暖身，例如輕鬆慢跑，幫助喚醒肌肉與關節。",
+      "cue_sheet": "開始於 01:44 · 無額外 Click · 強調 dynamic warm-up 與 5 to 10 minutes"
     },
     {
       "slide": 20,
@@ -179,16 +192,17 @@
       ],
       "audio_chisato": "audio/chisato_slides/Slide20_Habit2_GoodForm.mp3",
       "audio_en": "audio/slides_en/P20.mp3",
-      "dur_chisato": 12.52,
-      "dur_en": 8.16,
-      "sentence_ids": [
-        "s15",
-        "s16"
-      ],
-      "zh_summary": "第二，專注在正確姿勢。就像這個深蹲姿勢所示，保持抬頭挺胸、背部打直，讓每一下動作都穩定可控。",
-      "cue_sheet": "開始於 02:00 · 無額外 Click · 講到 squat form 時手指一下右側深蹲姿勢標註框",
       "audio_en_slow": "audio/slides_en_slow/P20.mp3",
-      "dur_en_slow": 9.08
+      "dur_chisato": 12.52,
+      "dur_en": 7.72,
+      "dur_en_slow": 8.74,
+      "sentence_ids": [
+        "s23",
+        "s24",
+        "s25"
+      ],
+      "zh_summary": "第二，專注在正確姿勢。做深蹲時，保持抬頭挺胸、背部打直，並讓動作緩慢且受控制。",
+      "cue_sheet": "開始於 02:00 · 無額外 Click · 講到 squats 時手指一下右側深蹲姿勢標註框"
     },
     {
       "slide": 21,
@@ -201,18 +215,19 @@
       ],
       "audio_chisato": "audio/chisato_slides/Slide21_Habit3_Handoff.mp3",
       "audio_en": "audio/slides_en/P21.mp3",
-      "dur_chisato": 15.95,
-      "dur_en": 14.24,
-      "sentence_ids": [
-        "s17",
-        "s18",
-        "s19",
-        "s20"
-      ],
-      "zh_summary": "第三，從輕重量開始並循序漸進。每週選擇自己能控制的重量，不要急著挑戰大重量。以上是我的運動部分，接下來交棒給昊昕說明睡眠與恢復。",
-      "cue_sheet": "開始於 02:13 · 結尾轉向 Hao-Hsin 微笑交棒（sleep and recovery）",
       "audio_en_slow": "audio/slides_en_slow/P21.mp3",
-      "dur_en_slow": 15.82
+      "dur_chisato": 15.95,
+      "dur_en": 11.45,
+      "dur_en_slow": 13.03,
+      "sentence_ids": [
+        "s26",
+        "s27",
+        "s28",
+        "s29",
+        "s30"
+      ],
+      "zh_summary": "第三，從輕重量開始並循序漸進。選擇自己能應付的重量，每週慢慢增加。以上是我的運動部分，接下來交棒給昊昕。",
+      "cue_sheet": "開始於 02:13 · 結尾轉向 Hao-Hsin 微笑交棒"
     }
   ],
   "sentences": [
@@ -230,16 +245,16 @@
       "zh": "大家好，我是盛弘，接下來由我介紹第三部分：運動，聰明地動。",
       "audio_chisato": "audio/sentences_chisato/s01.mp3",
       "audio_en": "audio/sentences/s01.mp3",
+      "audio_en_slow": "audio/sentences_slow/s01.mp3",
       "dur_chisato": 10.8,
-      "dur_en": 5.12,
+      "dur_en": 5.18,
+      "dur_en_slow": 5.78,
       "keywords_on_screen": [
         "03",
         "Exercise: Move Smart",
         "王盛弘"
       ],
-      "text_chisato": "Thank you, Yu-Kai! Hi everyone, I'm Sheng-Hung, and I will introduce Part Three: Exercise, Move Smart.",
-      "audio_en_slow": "audio/sentences_slow/s01.mp3",
-      "dur_en_slow": 5.85
+      "text_chisato": "Thank you, Yu-Kai! Hi everyone, I'm Sheng-Hung, and I will introduce Part Three: Exercise, Move Smart."
     },
     {
       "id": "s02",
@@ -253,13 +268,13 @@
       "zh": "我會分享每週運動計畫與預防受傷的方法。",
       "audio_chisato": "audio/sentences_chisato/s01.mp3",
       "audio_en": "audio/sentences/s02.mp3",
+      "audio_en_slow": "audio/sentences_slow/s02.mp3",
       "dur_chisato": 10.8,
       "dur_en": 2.47,
+      "dur_en_slow": 2.91,
       "keywords_on_screen": [
         "Weekly Plan & Injury Prevention"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s02.mp3",
-      "dur_en_slow": 2.91
+      ]
     },
     {
       "id": "s03",
@@ -273,43 +288,61 @@
       "zh": "根據世界衛生組織（WHO），成人有兩個明確的每週運動目標。",
       "audio_chisato": "audio/sentences_chisato/s02.mp3",
       "audio_en": "audio/sentences/s03.mp3",
+      "audio_en_slow": "audio/sentences_slow/s03.mp3",
       "dur_chisato": 7.67,
-      "dur_en": 5.27,
+      "dur_en": 5.53,
+      "dur_en_slow": 6.34,
       "keywords_on_screen": [
         "How Much Exercise Do We Need? (WHO)"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s03.mp3",
-      "dur_en_slow": 5.93
+      ]
     },
     {
       "id": "s04",
       "slide": 16,
       "click": 1,
-      "text": "First, 150 to 300 minutes a week of moderate aerobic activity for heart and lung endurance—for example, 30 minutes a day for 5 days equals 150 minutes a week, which you can split to fit your schedule.",
+      "text": "First, 150 to 300 minutes a week of moderate aerobic activity for heart and lung endurance.",
       "chunks": [
         "First,",
         "150 to 300 minutes a week",
         "of moderate aerobic activity",
-        "for heart and lung endurance—",
-        "for example, 30 minutes a day for 5 days",
-        "equals 150 minutes a week,",
-        "which you can split to fit your schedule."
+        "for heart and lung endurance."
       ],
-      "zh": "第一，每週 150 到 300 分鐘的中等強度有氧運動，用來培養心肺耐力——例如每天 30 分鐘、每週 5 天，就等於每週 150 分鐘，也可以拆開來配合你的時間表。",
+      "zh": "第一，每週 150 到 300 分鐘的中等強度有氧運動，用來培養心肺耐力。",
       "audio_chisato": "audio/sentences_chisato/s03.mp3",
       "audio_en": "audio/sentences/s04.mp3",
+      "audio_en_slow": "audio/sentences_slow/s04.mp3",
       "dur_chisato": 13.11,
-      "dur_en": 14.3,
+      "dur_en": 6.91,
+      "dur_en_slow": 7.87,
       "keywords_on_screen": [
         "150–300 min / week",
-        "Moderate Aerobic",
-        "30 min × 5 days"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s04.mp3",
-      "dur_en_slow": 15.72
+        "Moderate Aerobic (中等強度有氧)",
+        "Heart & Lung Endurance"
+      ]
     },
     {
       "id": "s05",
+      "slide": 16,
+      "click": 1,
+      "text": "For example, 30 minutes a day for 5 days equals 150 minutes a week.",
+      "chunks": [
+        "For example,",
+        "30 minutes a day for 5 days",
+        "equals 150 minutes a week."
+      ],
+      "zh": "例如，每天 30 分鐘、持續 5 天，就等於每週 150 分鐘。",
+      "audio_chisato": "audio/sentences_chisato/s03.mp3",
+      "audio_en": "audio/sentences/s05.mp3",
+      "audio_en_slow": "audio/sentences_slow/s05.mp3",
+      "dur_chisato": 13.11,
+      "dur_en": 5.03,
+      "dur_en_slow": 5.59,
+      "keywords_on_screen": [
+        "Example: 30 min × 5 days = 150 min / week"
+      ]
+    },
+    {
+      "id": "s06",
       "slide": 16,
       "click": 2,
       "text": "Second, at least 2 days a week of muscle-strengthening training for all major muscle groups.",
@@ -321,19 +354,19 @@
       ],
       "zh": "第二，每週至少 2 天訓練所有主要肌群的肌力訓練。",
       "audio_chisato": "audio/sentences_chisato/s04.mp3",
-      "audio_en": "audio/sentences/s05.mp3",
+      "audio_en": "audio/sentences/s06.mp3",
+      "audio_en_slow": "audio/sentences_slow/s06.mp3",
       "dur_chisato": 7.11,
-      "dur_en": 5.55,
+      "dur_en": 5.42,
+      "dur_en_slow": 6.12,
       "keywords_on_screen": [
         "2+ days / week",
-        "Muscle Strengthening",
+        "Muscle Strengthening (肌力訓練)",
         "All Major Muscle Groups"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s05.mp3",
-      "dur_en_slow": 6.25
+      ]
     },
     {
-      "id": "s06",
+      "id": "s07",
       "slide": 17,
       "click": 0,
       "text": "To stay truly fit, we need both kinds of exercise.",
@@ -343,153 +376,264 @@
       ],
       "zh": "要真正維持健康，我們兩種運動都需要。",
       "audio_chisato": "audio/sentences_chisato/s05.mp3",
-      "audio_en": "audio/sentences/s06.mp3",
+      "audio_en": "audio/sentences/s07.mp3",
+      "audio_en_slow": "audio/sentences_slow/s07.mp3",
       "dur_chisato": 5.37,
-      "dur_en": 3.14,
+      "dur_en": 3.22,
+      "dur_en_slow": 3.67,
       "keywords_on_screen": [
         "Cardio vs. Strength"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s06.mp3",
-      "dur_en_slow": 3.52
-    },
-    {
-      "id": "s07",
-      "slide": 17,
-      "click": 1,
-      "text": "Cardio, like jogging or running, builds heart and lung endurance for steady daily stamina.",
-      "chunks": [
-        "Cardio,",
-        "like jogging or running,",
-        "builds heart and lung endurance",
-        "for steady daily stamina."
-      ],
-      "zh": "有氧運動，像慢跑或跑步，能培養心肺耐力，帶來穩定的日常體力。",
-      "audio_chisato": "audio/sentences_chisato/s06.mp3",
-      "audio_en": "audio/sentences/s07.mp3",
-      "dur_chisato": 9.82,
-      "dur_en": 5.53,
-      "keywords_on_screen": [
-        "Jogging",
-        "Heart & Lung Endurance",
-        "Daily Stamina"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s07.mp3",
-      "dur_en_slow": 6.14
+      ]
     },
     {
       "id": "s08",
       "slide": 17,
-      "click": 2,
-      "text": "Strength, like dumbbell training, builds muscle and joint strength for daily life.",
+      "click": 1,
+      "text": "Cardio, like jogging or running, improves heart and lung endurance.",
       "chunks": [
-        "Strength,",
-        "like dumbbell training,",
-        "builds muscle and joint strength",
-        "for daily life."
+        "Cardio,",
+        "like jogging or running,",
+        "improves heart and lung endurance."
       ],
-      "zh": "肌力訓練，像啞鈴訓練，能建立日常生活所需的肌肉與關節力量。",
-      "audio_chisato": "audio/sentences_chisato/s07.mp3",
+      "zh": "有氧運動，像慢跑或跑步，能改善心肺耐力。",
+      "audio_chisato": "audio/sentences_chisato/s06.mp3",
       "audio_en": "audio/sentences/s08.mp3",
-      "dur_chisato": 8.62,
-      "dur_en": 4.48,
-      "keywords_on_screen": [
-        "Dumbbell Training",
-        "Muscle & Joint Strength",
-        "Daily Life"
-      ],
       "audio_en_slow": "audio/sentences_slow/s08.mp3",
-      "dur_en_slow": 5.06
+      "dur_chisato": 9.82,
+      "dur_en": 4.16,
+      "dur_en_slow": 4.69,
+      "keywords_on_screen": [
+        "Jogging / Running",
+        "Heart & Lung Endurance"
+      ]
     },
     {
       "id": "s09",
-      "slide": 18,
-      "click": 0,
-      "text": "Here is a sample 150-minute weekly plan that hits both goals.",
+      "slide": 17,
+      "click": 2,
+      "text": "Strength training, like lifting dumbbells, makes our muscles and joints stronger.",
       "chunks": [
-        "Here is a sample 150-minute weekly plan",
-        "that hits both goals."
+        "Strength training,",
+        "like lifting dumbbells,",
+        "makes our muscles and joints stronger."
       ],
-      "zh": "這是一份每週 150 分鐘的示範計畫，可以同時達成兩項目標。",
-      "audio_chisato": "audio/sentences_chisato/s08.mp3",
+      "zh": "肌力訓練，像舉啞鈴，能讓我們的肌肉與關節更強壯。",
+      "audio_chisato": "audio/sentences_chisato/s07.mp3",
       "audio_en": "audio/sentences/s09.mp3",
-      "dur_chisato": 7.59,
-      "dur_en": 4.46,
-      "keywords_on_screen": [
-        "Sample 150-min Weekly Plan"
-      ],
       "audio_en_slow": "audio/sentences_slow/s09.mp3",
-      "dur_en_slow": 5.01
+      "dur_chisato": 8.62,
+      "dur_en": 4.44,
+      "dur_en_slow": 4.95,
+      "keywords_on_screen": [
+        "Dumbbell Training",
+        "Muscle & Joint Strength"
+      ]
     },
     {
       "id": "s10",
-      "slide": 18,
-      "click": 1,
-      "text": "Look at the moderate aerobic total at the bottom: 30 minutes of jogging on Tuesday, brisk walking on Wednesday, and cycling on Friday, plus 60 minutes of moderate ball games or hiking on Saturday, adds up to 150 minutes.",
+      "slide": 17,
+      "click": 2,
+      "text": "Both help us in our daily life.",
       "chunks": [
-        "Look at the moderate aerobic total at the bottom:",
-        "30 minutes of jogging on Tuesday,",
-        "brisk walking on Wednesday,",
-        "and cycling on Friday,",
-        "plus 60 minutes of moderate ball games or hiking on Saturday,",
-        "adds up to 150 minutes."
+        "Both help us",
+        "in our daily life."
       ],
-      "zh": "請看底下的中等強度有氧運動總計：週二慢跑、週三快走、週五騎單車各 30 分鐘，加上週六 60 分鐘的中等強度球類或健行，合計就是 150 分鐘。",
-      "audio_chisato": "audio/sentences_chisato/s10.mp3",
+      "zh": "這兩種運動在日常生活中都能幫助我們。",
+      "audio_chisato": "audio/sentences_chisato/s07.mp3",
       "audio_en": "audio/sentences/s10.mp3",
-      "dur_chisato": 10.74,
-      "dur_en": 13.95,
-      "keywords_on_screen": [
-        "Tue Jog / Wed Brisk Walk / Fri Cycling (30 min)",
-        "Sat Ball/Hike (60 min)",
-        "Total = 150 min"
-      ],
       "audio_en_slow": "audio/sentences_slow/s10.mp3",
-      "dur_en_slow": 15.59
+      "dur_chisato": 8.62,
+      "dur_en": 1.69,
+      "dur_en_slow": 1.93,
+      "keywords_on_screen": [
+        "Builds Strength for Daily Life"
+      ]
     },
     {
       "id": "s11",
       "slide": 18,
-      "click": 2,
-      "text": "Monday and Thursday are full-body strength days, working all major muscle groups twice a week.",
+      "click": 0,
+      "text": "Here is a sample 150-minute weekly plan that meets both goals.",
       "chunks": [
-        "Monday and Thursday",
-        "are full-body strength days,",
-        "working all major muscle groups twice a week."
+        "Here is a sample 150-minute weekly plan",
+        "that meets both goals."
       ],
-      "zh": "週一和週四是全身肌力日，一週訓練所有主要肌群兩次。",
-      "audio_chisato": "audio/sentences_chisato/s11.mp3",
+      "zh": "這是一份每週 150 分鐘的示範計畫，同時達成兩項目標。",
+      "audio_chisato": "audio/sentences_chisato/s08.mp3",
       "audio_en": "audio/sentences/s11.mp3",
-      "dur_chisato": 6.47,
-      "dur_en": 5.97,
-      "keywords_on_screen": [
-        "Mon/Thu Full-Body Strength"
-      ],
       "audio_en_slow": "audio/sentences_slow/s11.mp3",
-      "dur_en_slow": 6.69
+      "dur_chisato": 7.59,
+      "dur_en": 4.59,
+      "dur_en_slow": 5.12,
+      "keywords_on_screen": [
+        "Sample 150-min Weekly Plan"
+      ]
     },
     {
       "id": "s12",
       "slide": 18,
-      "click": 3,
-      "text": "And Sunday is full rest with light stretching so your body can recover.",
+      "click": 1,
+      "text": "On Tuesday, we jog for 30 minutes.",
       "chunks": [
-        "And Sunday is full rest",
-        "with light stretching",
-        "so your body can recover."
+        "On Tuesday,",
+        "we jog for 30 minutes."
       ],
-      "zh": "週日則是完全休息加輕鬆伸展，讓身體好好恢復。",
-      "audio_chisato": "audio/sentences_chisato/s12.mp3",
+      "zh": "週二，我們慢跑 30 分鐘。",
+      "audio_chisato": "audio/sentences_chisato/s10.mp3",
       "audio_en": "audio/sentences/s12.mp3",
-      "dur_chisato": 4.28,
-      "dur_en": 3.89,
-      "keywords_on_screen": [
-        "Sun Full Rest"
-      ],
       "audio_en_slow": "audio/sentences_slow/s12.mp3",
-      "dur_en_slow": 4.52
+      "dur_chisato": 10.74,
+      "dur_en": 2.26,
+      "dur_en_slow": 2.54,
+      "keywords_on_screen": [
+        "Tue: 30 min · Jog · Moderate"
+      ]
     },
     {
       "id": "s13",
+      "slide": 18,
+      "click": 1,
+      "text": "On Wednesday, we walk briskly for 30 minutes.",
+      "chunks": [
+        "On Wednesday,",
+        "we walk briskly for 30 minutes."
+      ],
+      "zh": "週三，我們快走 30 分鐘。",
+      "audio_chisato": "audio/sentences_chisato/s10.mp3",
+      "audio_en": "audio/sentences/s13.mp3",
+      "audio_en_slow": "audio/sentences_slow/s13.mp3",
+      "dur_chisato": 10.74,
+      "dur_en": 2.58,
+      "dur_en_slow": 2.84,
+      "keywords_on_screen": [
+        "Wed: 30 min · Brisk Walk · Moderate"
+      ]
+    },
+    {
+      "id": "s14",
+      "slide": 18,
+      "click": 1,
+      "text": "On Friday, we cycle for 30 minutes.",
+      "chunks": [
+        "On Friday,",
+        "we cycle for 30 minutes."
+      ],
+      "zh": "週五，我們騎單車 30 分鐘。",
+      "audio_chisato": "audio/sentences_chisato/s10.mp3",
+      "audio_en": "audio/sentences/s14.mp3",
+      "audio_en_slow": "audio/sentences_slow/s14.mp3",
+      "dur_chisato": 10.74,
+      "dur_en": 2.28,
+      "dur_en_slow": 2.56,
+      "keywords_on_screen": [
+        "Fri: 30 min · Cycling · Moderate"
+      ]
+    },
+    {
+      "id": "s15",
+      "slide": 18,
+      "click": 1,
+      "text": "On Saturday, we play ball games or go hiking for 60 minutes.",
+      "chunks": [
+        "On Saturday,",
+        "we play ball games or go hiking",
+        "for 60 minutes."
+      ],
+      "zh": "週六，我們打球類運動或健行 60 分鐘。",
+      "audio_chisato": "audio/sentences_chisato/s10.mp3",
+      "audio_en": "audio/sentences/s15.mp3",
+      "audio_en_slow": "audio/sentences_slow/s15.mp3",
+      "dur_chisato": 10.74,
+      "dur_en": 3.78,
+      "dur_en_slow": 4.2,
+      "keywords_on_screen": [
+        "Sat: 60 min · Ball / Hike · Moderate"
+      ]
+    },
+    {
+      "id": "s16",
+      "slide": 18,
+      "click": 1,
+      "text": "That's 150 minutes of moderate aerobic exercise in total.",
+      "chunks": [
+        "That's 150 minutes",
+        "of moderate aerobic exercise",
+        "in total."
+      ],
+      "zh": "總計就是 150 分鐘的中等強度有氧運動。",
+      "audio_chisato": "audio/sentences_chisato/s10.mp3",
+      "audio_en": "audio/sentences/s16.mp3",
+      "audio_en_slow": "audio/sentences_slow/s16.mp3",
+      "dur_chisato": 10.74,
+      "dur_en": 4.27,
+      "dur_en_slow": 4.77,
+      "keywords_on_screen": [
+        "Total = 150 min",
+        "Moderate Aerobic (150 min)"
+      ]
+    },
+    {
+      "id": "s17",
+      "slide": 18,
+      "click": 2,
+      "text": "On Monday and Thursday, we do full-body strength training.",
+      "chunks": [
+        "On Monday and Thursday,",
+        "we do full-body strength training."
+      ],
+      "zh": "週一和週四，我們做全身肌力訓練。",
+      "audio_chisato": "audio/sentences_chisato/s11.mp3",
+      "audio_en": "audio/sentences/s17.mp3",
+      "audio_en_slow": "audio/sentences_slow/s17.mp3",
+      "dur_chisato": 6.47,
+      "dur_en": 3.24,
+      "dur_en_slow": 3.67,
+      "keywords_on_screen": [
+        "Mon/Thu: Strength · Full-Body · All Groups"
+      ]
+    },
+    {
+      "id": "s18",
+      "slide": 18,
+      "click": 2,
+      "text": "This covers all major muscle groups twice a week.",
+      "chunks": [
+        "This covers all major muscle groups",
+        "twice a week."
+      ],
+      "zh": "這樣一週就能訓練所有主要肌群兩次。",
+      "audio_chisato": "audio/sentences_chisato/s11.mp3",
+      "audio_en": "audio/sentences/s18.mp3",
+      "audio_en_slow": "audio/sentences_slow/s18.mp3",
+      "dur_chisato": 6.47,
+      "dur_en": 2.82,
+      "dur_en_slow": 3.1,
+      "keywords_on_screen": [
+        "Full-Body Strength (2 Days)"
+      ]
+    },
+    {
+      "id": "s19",
+      "slide": 18,
+      "click": 3,
+      "text": "On Sunday, we rest and recover.",
+      "chunks": [
+        "On Sunday,",
+        "we rest and recover."
+      ],
+      "zh": "週日，我們休息並讓身體恢復。",
+      "audio_chisato": "audio/sentences_chisato/s12.mp3",
+      "audio_en": "audio/sentences/s19.mp3",
+      "audio_en_slow": "audio/sentences_slow/s19.mp3",
+      "dur_chisato": 4.28,
+      "dur_en": 1.73,
+      "dur_en_slow": 1.98,
+      "keywords_on_screen": [
+        "Sun: Full Rest & Light Stretch · Recovery"
+      ]
+    },
+    {
+      "id": "s20",
       "slide": 19,
       "click": 0,
       "text": "Here are three ways to reduce injury risk.",
@@ -499,40 +643,60 @@
       ],
       "zh": "以下有三個降低受傷風險的方法。",
       "audio_chisato": "audio/sentences_chisato/s13.mp3",
-      "audio_en": "audio/sentences/s13.mp3",
+      "audio_en": "audio/sentences/s20.mp3",
+      "audio_en_slow": "audio/sentences_slow/s20.mp3",
       "dur_chisato": 4.68,
       "dur_en": 2.28,
+      "dur_en_slow": 2.62,
       "keywords_on_screen": [
         "Three Ways to Reduce Injury Risk"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s13.mp3",
-      "dur_en_slow": 2.62
+      ]
     },
     {
-      "id": "s14",
+      "id": "s21",
       "slide": 19,
       "click": 0,
-      "text": "First, warm up for 5 to 10 minutes with a dynamic warm-up, like light jogging, to wake up your muscles and joints.",
+      "text": "First, do a dynamic warm-up for 5 to 10 minutes.",
       "chunks": [
-        "First, warm up for 5 to 10 minutes",
-        "with a dynamic warm-up,",
-        "like light jogging,",
-        "to wake up your muscles and joints."
+        "First,",
+        "do a dynamic warm-up",
+        "for 5 to 10 minutes."
       ],
-      "zh": "第一，先花 5 到 10 分鐘做動態暖身（像是輕鬆慢跑），來喚醒你的肌肉與關節。",
+      "zh": "第一，先做 5 到 10 分鐘的動態暖身。",
       "audio_chisato": "audio/sentences_chisato/s14.mp3",
-      "audio_en": "audio/sentences/s14.mp3",
+      "audio_en": "audio/sentences/s21.mp3",
+      "audio_en_slow": "audio/sentences_slow/s21.mp3",
       "dur_chisato": 9.1,
-      "dur_en": 6.89,
+      "dur_en": 2.94,
+      "dur_en_slow": 3.29,
       "keywords_on_screen": [
         "01 Warm Up 5–10 min",
         "Dynamic Warm-Up (動態暖身)"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s14.mp3",
-      "dur_en_slow": 7.79
+      ]
     },
     {
-      "id": "s15",
+      "id": "s22",
+      "slide": 19,
+      "click": 0,
+      "text": "For example, light jogging helps wake up your muscles and joints.",
+      "chunks": [
+        "For example,",
+        "light jogging helps wake up",
+        "your muscles and joints."
+      ],
+      "zh": "例如，輕鬆慢跑可以幫助喚醒肌肉與關節。",
+      "audio_chisato": "audio/sentences_chisato/s14.mp3",
+      "audio_en": "audio/sentences/s22.mp3",
+      "audio_en_slow": "audio/sentences_slow/s22.mp3",
+      "dur_chisato": 9.1,
+      "dur_en": 3.67,
+      "dur_en_slow": 4.03,
+      "keywords_on_screen": [
+        "Dynamic Warm-Up (動態暖身)"
+      ]
+    },
+    {
+      "id": "s23",
       "slide": 20,
       "click": 0,
       "text": "Second, focus on good form.",
@@ -542,113 +706,152 @@
       ],
       "zh": "第二，專注在正確姿勢。",
       "audio_chisato": "audio/sentences_chisato/s15.mp3",
-      "audio_en": "audio/sentences/s15.mp3",
+      "audio_en": "audio/sentences/s23.mp3",
+      "audio_en_slow": "audio/sentences_slow/s23.mp3",
       "dur_chisato": 4.19,
-      "dur_en": 1.58,
+      "dur_en": 1.6,
+      "dur_en_slow": 1.83,
       "keywords_on_screen": [
         "02 Focus on Good Form"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s15.mp3",
-      "dur_en_slow": 1.81
+      ]
     },
     {
-      "id": "s16",
+      "id": "s24",
       "slide": 20,
       "click": 0,
-      "text": "As this squat form shows, keep your chest up and your back straight so every rep stays steady and controlled.",
+      "text": "When doing squats, keep your chest up and your back straight.",
       "chunks": [
-        "As this squat form shows,",
+        "When doing squats,",
         "keep your chest up",
-        "and your back straight",
-        "so every rep stays steady and controlled."
+        "and your back straight."
       ],
-      "zh": "就像這個深蹲姿勢所示，保持抬頭挺胸、背部打直，讓每一下動作都穩定可控。",
+      "zh": "做深蹲時，保持抬頭挺胸、背部打直。",
       "audio_chisato": "audio/sentences_chisato/s16.mp3",
-      "audio_en": "audio/sentences/s16.mp3",
+      "audio_en": "audio/sentences/s24.mp3",
+      "audio_en_slow": "audio/sentences_slow/s24.mp3",
       "dur_chisato": 7.56,
-      "dur_en": 6.03,
+      "dur_en": 2.79,
+      "dur_en_slow": 3.19,
       "keywords_on_screen": [
         "Keep Chest Up",
         "Squat Form: Chest Up, Back Straight"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s16.mp3",
-      "dur_en_slow": 6.72
+      ]
     },
     {
-      "id": "s17",
+      "id": "s25",
+      "slide": 20,
+      "click": 0,
+      "text": "Keep your movements slow and controlled.",
+      "chunks": [
+        "Keep your movements",
+        "slow and controlled."
+      ],
+      "zh": "讓你的動作保持緩慢且受控制。",
+      "audio_chisato": "audio/sentences_chisato/s16.mp3",
+      "audio_en": "audio/sentences/s25.mp3",
+      "audio_en_slow": "audio/sentences_slow/s25.mp3",
+      "dur_chisato": 7.56,
+      "dur_en": 1.89,
+      "dur_en_slow": 2.15,
+      "keywords_on_screen": [
+        "Squat Form: Chest Up, Back Straight"
+      ]
+    },
+    {
+      "id": "s26",
       "slide": 21,
       "click": 0,
       "text": "Third, start light and build gradually.",
       "chunks": [
-        "Third, start light",
-        "and build gradually."
+        "Third,",
+        "start light and build gradually."
       ],
       "zh": "第三，從輕重量開始並循序漸進。",
       "audio_chisato": "audio/sentences_chisato/s17.mp3",
-      "audio_en": "audio/sentences/s17.mp3",
+      "audio_en": "audio/sentences/s26.mp3",
+      "audio_en_slow": "audio/sentences_slow/s26.mp3",
       "dur_chisato": 6.77,
-      "dur_en": 1.94,
+      "dur_en": 1.95,
+      "dur_en_slow": 2.22,
       "keywords_on_screen": [
         "03 Start Light, Build Gradually"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s17.mp3",
-      "dur_en_slow": 2.23
+      ]
     },
     {
-      "id": "s18",
+      "id": "s27",
       "slide": 21,
       "click": 0,
-      "text": "Choose a manageable weight week by week instead of rushing into heavy weights.",
+      "text": "Choose a weight you can handle.",
       "chunks": [
-        "Choose a manageable weight",
-        "week by week",
-        "instead of rushing into heavy weights."
+        "Choose a weight",
+        "you can handle."
       ],
-      "zh": "每週選擇自己能控制的重量，而不是急著挑戰大重量。",
+      "zh": "選擇一個你能夠應付的重量。",
       "audio_chisato": "audio/sentences_chisato/s17.mp3",
-      "audio_en": "audio/sentences/s18.mp3",
+      "audio_en": "audio/sentences/s27.mp3",
+      "audio_en_slow": "audio/sentences_slow/s27.mp3",
       "dur_chisato": 6.77,
-      "dur_en": 4.44,
+      "dur_en": 1.38,
+      "dur_en_slow": 1.62,
       "keywords_on_screen": [
         "Choose a Manageable Weight"
-      ],
-      "audio_en_slow": "audio/sentences_slow/s18.mp3",
-      "dur_en_slow": 4.84
+      ]
     },
     {
-      "id": "s19",
+      "id": "s28",
+      "slide": 21,
+      "click": 0,
+      "text": "Increase it slowly each week.",
+      "chunks": [
+        "Increase it slowly",
+        "each week."
+      ],
+      "zh": "每週慢慢增加重量。",
+      "audio_chisato": "audio/sentences_chisato/s17.mp3",
+      "audio_en": "audio/sentences/s28.mp3",
+      "audio_en_slow": "audio/sentences_slow/s28.mp3",
+      "dur_chisato": 6.77,
+      "dur_en": 1.51,
+      "dur_en_slow": 1.79,
+      "keywords_on_screen": [
+        "03 Start Light, Build Gradually"
+      ]
+    },
+    {
+      "id": "s29",
       "slide": 21,
       "click": 0,
       "text": "That wraps up my part on exercise.",
       "chunks": [
-        "That wraps up my part on exercise."
+        "That wraps up",
+        "my part on exercise."
       ],
       "zh": "以上是我的運動部分總結。",
       "audio_chisato": "audio/sentences_chisato/s18.mp3",
-      "audio_en": "audio/sentences/s19.mp3",
+      "audio_en": "audio/sentences/s29.mp3",
+      "audio_en_slow": "audio/sentences_slow/s29.mp3",
       "dur_chisato": 2.44,
       "dur_en": 1.94,
-      "keywords_on_screen": [],
-      "audio_en_slow": "audio/sentences_slow/s19.mp3",
-      "dur_en_slow": 2.24
+      "dur_en_slow": 2.24,
+      "keywords_on_screen": []
     },
     {
-      "id": "s20",
+      "id": "s30",
       "slide": 21,
       "click": 0,
-      "text": "Now, I'll hand it over to Hao-Hsin, who will explain sleep and recovery.",
+      "text": "Now, I'll hand it over to Hao-Hsin.",
       "chunks": [
-        "Now, I'll hand it over to Hao-Hsin,",
-        "who will explain sleep and recovery."
+        "Now,",
+        "I'll hand it over to Hao-Hsin."
       ],
-      "zh": "現在我交棒給昊昕，由她來說明睡眠與恢復。",
+      "zh": "現在我交棒給昊昕。",
       "audio_chisato": "audio/sentences_chisato/s19.mp3",
-      "audio_en": "audio/sentences/s20.mp3",
+      "audio_en": "audio/sentences/s30.mp3",
+      "audio_en_slow": "audio/sentences_slow/s30.mp3",
       "dur_chisato": 5.65,
-      "dur_en": 4.27,
-      "keywords_on_screen": [],
-      "audio_en_slow": "audio/sentences_slow/s20.mp3",
-      "dur_en_slow": 4.85
+      "dur_en": 1.78,
+      "dur_en_slow": 2.04,
+      "keywords_on_screen": []
     }
   ],
   "words": [
@@ -665,8 +868,8 @@
         18
       ],
       "audio": "audio/words/moderate.mp3",
-      "dur": 0.75,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.75
     },
     {
       "id": "aerobic",
@@ -681,8 +884,8 @@
         18
       ],
       "audio": "audio/words/aerobic.mp3",
-      "dur": 0.7,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.7
     },
     {
       "id": "activity",
@@ -696,8 +899,8 @@
         16
       ],
       "audio": "audio/words/activity.mp3",
-      "dur": 0.81,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.81
     },
     {
       "id": "muscle-strengthening",
@@ -711,8 +914,8 @@
         16
       ],
       "audio": "audio/words/muscle-strengthening.mp3",
-      "dur": 1.11,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 1.11
     },
     {
       "id": "cardio",
@@ -726,8 +929,8 @@
         17
       ],
       "audio": "audio/words/cardio.mp3",
-      "dur": 0.73,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.73
     },
     {
       "id": "organization",
@@ -741,23 +944,8 @@
         16
       ],
       "audio": "audio/words/organization.mp3",
-      "dur": 0.96,
-      "is_phrase": false
-    },
-    {
-      "id": "schedule",
-      "display": "schedule",
-      "match_regex": "\\bschedules?\\b",
-      "syllables": "SKE-jool",
-      "stress_hint": "SKE",
-      "phonetic_zh": "史蓋・揪",
-      "tip": "美式念法",
-      "slides": [
-        16
-      ],
-      "audio": "audio/words/schedule.mp3",
-      "dur": 0.7,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.96
     },
     {
       "id": "endurance",
@@ -772,53 +960,53 @@
         17
       ],
       "audio": "audio/words/endurance.mp3",
-      "dur": 0.79,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.79
     },
     {
-      "id": "stamina",
-      "display": "stamina",
-      "match_regex": "\\bstamina\\b",
-      "syllables": "STA-mi-na",
-      "stress_hint": "STA",
-      "phonetic_zh": "史搭・米・納",
-      "tip": "重音在「史搭」",
+      "id": "improves",
+      "display": "improves",
+      "match_regex": "\\bimproves?\\b",
+      "syllables": "im-PROOVZ",
+      "stress_hint": "PROOV",
+      "phonetic_zh": "因・普魯夫茲",
+      "tip": "重音在 PROOV",
       "slides": [
         17
       ],
-      "audio": "audio/words/stamina.mp3",
-      "dur": 0.68,
-      "is_phrase": false
+      "audio": "audio/words/improves.mp3",
+      "is_phrase": false,
+      "dur": 0.79
     },
     {
-      "id": "dumbbell",
-      "display": "dumbbell",
+      "id": "dumbbells",
+      "display": "dumbbells",
       "match_regex": "\\bdumbbells?\\b",
-      "syllables": "DUM-bel",
+      "syllables": "DUM-bels",
       "stress_hint": "DUM",
-      "phonetic_zh": "當・貝爾",
+      "phonetic_zh": "當・貝爾斯",
       "tip": "第一個 b 不發音",
       "slides": [
         17
       ],
-      "audio": "audio/words/dumbbell.mp3",
-      "dur": 0.66,
-      "is_phrase": false
+      "audio": "audio/words/dumbbells.mp3",
+      "is_phrase": false,
+      "dur": 0.68
     },
     {
-      "id": "squat",
-      "display": "squat",
-      "match_regex": "\\bsquats?\\b",
-      "syllables": "SKWOT",
-      "stress_hint": "SKWOT",
-      "phonetic_zh": "史瓜特",
-      "tip": "s + kwot 一氣呵成",
+      "id": "briskly",
+      "display": "briskly",
+      "match_regex": "\\bbriskly\\b",
+      "syllables": "BRISK-lee",
+      "stress_hint": "BRISK",
+      "phonetic_zh": "布瑞斯克・利",
+      "tip": "sk 連音清楚念出",
       "slides": [
-        20
+        18
       ],
-      "audio": "audio/words/squat.mp3",
-      "dur": 0.62,
-      "is_phrase": false
+      "audio": "audio/words/briskly.mp3",
+      "is_phrase": false,
+      "dur": 0.7
     },
     {
       "id": "prevention",
@@ -832,8 +1020,8 @@
         15
       ],
       "audio": "audio/words/prevention.mp3",
-      "dur": 0.81,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.81
     },
     {
       "id": "injury",
@@ -848,8 +1036,8 @@
         19
       ],
       "audio": "audio/words/injury.mp3",
-      "dur": 0.66,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.66
     },
     {
       "id": "dynamic",
@@ -863,23 +1051,38 @@
         19
       ],
       "audio": "audio/words/dynamic.mp3",
-      "dur": 0.7,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.7
     },
     {
-      "id": "manageable",
-      "display": "manageable",
-      "match_regex": "\\bmanageable\\b",
-      "syllables": "MA-ni-ja-bol",
-      "stress_hint": "MA",
-      "phonetic_zh": "媽・尼・家・柏",
-      "tip": "manage + able",
+      "id": "squats",
+      "display": "squats",
+      "match_regex": "\\bsquats?\\b",
+      "syllables": "SKWOTS",
+      "stress_hint": "SKWOTS",
+      "phonetic_zh": "史瓜茲",
+      "tip": "s + kwot + z",
       "slides": [
-        21
+        20
       ],
-      "audio": "audio/words/manageable.mp3",
-      "dur": 0.81,
-      "is_phrase": false
+      "audio": "audio/words/squats.mp3",
+      "is_phrase": false,
+      "dur": 0.64
+    },
+    {
+      "id": "controlled",
+      "display": "controlled",
+      "match_regex": "\\bcontrolled\\b",
+      "syllables": "kun-TROHLD",
+      "stress_hint": "TROHLD",
+      "phonetic_zh": "肯・秋德",
+      "tip": "重音在 TROHLD，尾音輕收",
+      "slides": [
+        20
+      ],
+      "audio": "audio/words/controlled.mp3",
+      "is_phrase": false,
+      "dur": 0.79
     },
     {
       "id": "gradually",
@@ -893,8 +1096,8 @@
         21
       ],
       "audio": "audio/words/gradually.mp3",
-      "dur": 0.79,
-      "is_phrase": false
+      "is_phrase": false,
+      "dur": 0.79
     },
     {
       "id": "moderate-aerobic-activity",
@@ -908,8 +1111,8 @@
         16
       ],
       "audio": "audio/words/moderate-aerobic-activity.mp3",
-      "dur": 1.56,
-      "is_phrase": true
+      "is_phrase": true,
+      "dur": 1.56
     }
   ],
   "lexicon": {
@@ -924,91 +1127,91 @@
     "a": "audio/lexicon/a.mp3",
     "according": "audio/lexicon/according.mp3",
     "activity": "audio/words/activity.mp3",
-    "adds": "audio/lexicon/adds.mp3",
     "adults": "audio/lexicon/adults.mp3",
     "aerobic": "audio/words/aerobic.mp3",
     "all": "audio/lexicon/all.mp3",
     "and": "audio/lexicon/and.mp3",
     "are": "audio/lexicon/are.mp3",
-    "as": "audio/lexicon/as.mp3",
     "at": "audio/lexicon/at.mp3",
     "back": "audio/lexicon/back.mp3",
     "ball": "audio/lexicon/ball.mp3",
-    "body": "audio/lexicon/body.mp3",
     "both": "audio/lexicon/both.mp3",
-    "bottom": "audio/lexicon/bottom.mp3",
-    "brisk": "audio/lexicon/brisk.mp3",
+    "briskly": "audio/words/briskly.mp3",
     "build": "audio/lexicon/build.mp3",
-    "builds": "audio/lexicon/builds.mp3",
-    "by": "audio/lexicon/by.mp3",
     "can": "audio/lexicon/can.mp3",
     "cardio": "audio/words/cardio.mp3",
     "chest": "audio/lexicon/chest.mp3",
     "choose": "audio/lexicon/choose.mp3",
     "clear": "audio/lexicon/clear.mp3",
-    "controlled": "audio/lexicon/controlled.mp3",
-    "cycling": "audio/lexicon/cycling.mp3",
+    "controlled": "audio/words/controlled.mp3",
+    "covers": "audio/lexicon/covers.mp3",
+    "cycle": "audio/lexicon/cycle.mp3",
     "daily": "audio/lexicon/daily.mp3",
     "day": "audio/lexicon/day.mp3",
     "days": "audio/lexicon/days.mp3",
-    "dumbbell": "audio/words/dumbbell.mp3",
+    "do": "audio/lexicon/do.mp3",
+    "doing": "audio/lexicon/doing.mp3",
+    "dumbbells": "audio/words/dumbbells.mp3",
     "dynamic": "audio/words/dynamic.mp3",
+    "each": "audio/lexicon/each.mp3",
     "endurance": "audio/words/endurance.mp3",
     "equals": "audio/lexicon/equals.mp3",
-    "every": "audio/lexicon/every.mp3",
     "everyone": "audio/lexicon/everyone.mp3",
     "example": "audio/lexicon/example.mp3",
     "exercise": "audio/lexicon/exercise.mp3",
-    "explain": "audio/lexicon/explain.mp3",
     "first": "audio/lexicon/first.mp3",
     "fit": "audio/lexicon/fit.mp3",
     "focus": "audio/lexicon/focus.mp3",
     "for": "audio/lexicon/for.mp3",
     "form": "audio/lexicon/form.mp3",
     "friday": "audio/lexicon/friday.mp3",
-    "full": "audio/lexicon/full.mp3",
     "full-body": "audio/lexicon/full-body.mp3",
     "games": "audio/lexicon/games.mp3",
+    "go": "audio/lexicon/go.mp3",
     "goals": "audio/lexicon/goals.mp3",
     "good": "audio/lexicon/good.mp3",
     "gradually": "audio/words/gradually.mp3",
     "groups": "audio/lexicon/groups.mp3",
     "hand": "audio/lexicon/hand.mp3",
+    "handle": "audio/lexicon/handle.mp3",
     "hao-hsin": "audio/lexicon/hao-hsin.mp3",
     "have": "audio/lexicon/have.mp3",
     "health": "audio/lexicon/health.mp3",
     "heart": "audio/lexicon/heart.mp3",
-    "heavy": "audio/lexicon/heavy.mp3",
+    "help": "audio/lexicon/help.mp3",
+    "helps": "audio/lexicon/helps.mp3",
     "here": "audio/lexicon/here.mp3",
     "hi": "audio/lexicon/hi.mp3",
     "hiking": "audio/lexicon/hiking.mp3",
-    "hits": "audio/lexicon/hits.mp3",
     "i": "audio/lexicon/i.mp3",
     "ill": "audio/lexicon/ill.mp3",
     "im": "audio/lexicon/im.mp3",
+    "improves": "audio/words/improves.mp3",
+    "in": "audio/lexicon/in.mp3",
+    "increase": "audio/lexicon/increase.mp3",
     "injury": "audio/words/injury.mp3",
-    "instead": "audio/lexicon/instead.mp3",
-    "into": "audio/lexicon/into.mp3",
     "introduce": "audio/lexicon/introduce.mp3",
     "is": "audio/lexicon/is.mp3",
     "it": "audio/lexicon/it.mp3",
+    "jog": "audio/lexicon/jog.mp3",
     "jogging": "audio/lexicon/jogging.mp3",
-    "joint": "audio/lexicon/joint.mp3",
     "joints": "audio/lexicon/joints.mp3",
     "keep": "audio/lexicon/keep.mp3",
     "kinds": "audio/lexicon/kinds.mp3",
     "least": "audio/lexicon/least.mp3",
     "life": "audio/lexicon/life.mp3",
+    "lifting": "audio/lexicon/lifting.mp3",
     "light": "audio/lexicon/light.mp3",
     "like": "audio/lexicon/like.mp3",
-    "look": "audio/lexicon/look.mp3",
     "lung": "audio/lexicon/lung.mp3",
     "major": "audio/lexicon/major.mp3",
-    "manageable": "audio/words/manageable.mp3",
+    "makes": "audio/lexicon/makes.mp3",
+    "meets": "audio/lexicon/meets.mp3",
     "minutes": "audio/lexicon/minutes.mp3",
     "moderate": "audio/words/moderate.mp3",
     "monday": "audio/lexicon/monday.mp3",
     "move": "audio/lexicon/move.mp3",
+    "movements": "audio/lexicon/movements.mp3",
     "muscle": "audio/lexicon/muscle.mp3",
     "muscle-strengthening": "audio/words/muscle-strengthening.mp3",
     "muscles": "audio/lexicon/muscles.mp3",
@@ -1019,41 +1222,34 @@
     "on": "audio/lexicon/on.mp3",
     "or": "audio/lexicon/or.mp3",
     "organization": "audio/words/organization.mp3",
+    "our": "audio/lexicon/our.mp3",
     "over": "audio/lexicon/over.mp3",
     "part": "audio/lexicon/part.mp3",
     "plan": "audio/lexicon/plan.mp3",
-    "plus": "audio/lexicon/plus.mp3",
+    "play": "audio/lexicon/play.mp3",
     "prevention": "audio/words/prevention.mp3",
     "recover": "audio/lexicon/recover.mp3",
-    "recovery": "audio/lexicon/recovery.mp3",
     "reduce": "audio/lexicon/reduce.mp3",
-    "rep": "audio/lexicon/rep.mp3",
     "rest": "audio/lexicon/rest.mp3",
     "risk": "audio/lexicon/risk.mp3",
     "running": "audio/lexicon/running.mp3",
-    "rushing": "audio/lexicon/rushing.mp3",
     "sample": "audio/lexicon/sample.mp3",
     "saturday": "audio/lexicon/saturday.mp3",
-    "schedule": "audio/words/schedule.mp3",
     "second": "audio/lexicon/second.mp3",
     "share": "audio/lexicon/share.mp3",
     "sheng-hung": "audio/lexicon/sheng-hung.mp3",
-    "shows": "audio/lexicon/shows.mp3",
-    "sleep": "audio/lexicon/sleep.mp3",
+    "slow": "audio/lexicon/slow.mp3",
+    "slowly": "audio/lexicon/slowly.mp3",
     "smart": "audio/lexicon/smart.mp3",
-    "so": "audio/lexicon/so.mp3",
-    "split": "audio/lexicon/split.mp3",
-    "squat": "audio/words/squat.mp3",
-    "stamina": "audio/words/stamina.mp3",
+    "squats": "audio/words/squats.mp3",
     "start": "audio/lexicon/start.mp3",
     "stay": "audio/lexicon/stay.mp3",
-    "stays": "audio/lexicon/stays.mp3",
-    "steady": "audio/lexicon/steady.mp3",
     "straight": "audio/lexicon/straight.mp3",
     "strength": "audio/lexicon/strength.mp3",
-    "stretching": "audio/lexicon/stretching.mp3",
+    "stronger": "audio/lexicon/stronger.mp3",
     "sunday": "audio/lexicon/sunday.mp3",
     "that": "audio/lexicon/that.mp3",
+    "thats": "audio/lexicon/thats.mp3",
     "the": "audio/lexicon/the.mp3",
     "third": "audio/lexicon/third.mp3",
     "this": "audio/lexicon/this.mp3",
@@ -1067,9 +1263,9 @@
     "twice": "audio/lexicon/twice.mp3",
     "two": "audio/lexicon/two.mp3",
     "up": "audio/lexicon/up.mp3",
+    "us": "audio/lexicon/us.mp3",
     "wake": "audio/lexicon/wake.mp3",
-    "walking": "audio/lexicon/walking.mp3",
-    "warm": "audio/lexicon/warm.mp3",
+    "walk": "audio/lexicon/walk.mp3",
     "warm-up": "audio/lexicon/warm-up.mp3",
     "ways": "audio/lexicon/ways.mp3",
     "we": "audio/lexicon/we.mp3",
@@ -1077,12 +1273,8 @@
     "week": "audio/lexicon/week.mp3",
     "weekly": "audio/lexicon/weekly.mp3",
     "weight": "audio/lexicon/weight.mp3",
-    "weights": "audio/lexicon/weights.mp3",
-    "which": "audio/lexicon/which.mp3",
-    "who": "audio/lexicon/who.mp3",
+    "when": "audio/lexicon/when.mp3",
     "will": "audio/lexicon/will.mp3",
-    "with": "audio/lexicon/with.mp3",
-    "working": "audio/lexicon/working.mp3",
     "world": "audio/lexicon/world.mp3",
     "wraps": "audio/lexicon/wraps.mp3",
     "you": "audio/lexicon/you.mp3",
