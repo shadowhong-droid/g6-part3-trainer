@@ -2,7 +2,7 @@
   "meta": {
     "title": "G6 Part 3 英文報告跟讀訓練器｜Exercise, Move Smart (P15–P21)",
     "presenter": "王盛弘 (Sheng-Hung)",
-    "generated_at": "2026-12-23T17:27:45+08:00",
+    "generated_at": "2026-12-23T19:55:00+08:00",
     "voices": {
       "chisato": {
         "label": "千束 v4 48k",
@@ -10,13 +10,11 @@
       },
       "en": {
         "label": "美式男聲 HD",
-        "description": "Kokoro Local Neural (am_fenrir · v2_semicolon 停頓 · 48kHz 192kbps 零電音 · 原生 0.85×)",
+        "description": "Kokoro-82M v1.0 (am_fenrir · 48kHz 192kbps · 原生 0.7× / 0.85× / 1.0× 零電音 · 逗號與句號自然停頓)",
         "voice_id": "am_fenrir",
-        "engine": "kokoro-onnx (kokoro-v1.0.onnx)",
-        "pause_method": "v2_semicolon (sent 0.72s / slow 0.78s / slide 1.15s / shadow 2.20s)",
-        "rate_sentence": "1.0",
-        "rate_sentence_slow": "0.85",
-        "rate_word": "1.0"
+        "pause_method": "method_a_clause_comma (comma 0.36/0.42/0.48s · sent 0.75/0.82/0.90s · slide 1.15s · shadow 2.20s)",
+        "rate_sentence": "1.0 / 0.85 / 0.70 (native neural)",
+        "rate_word": "1.0 (native neural)"
       }
     }
   },
@@ -26,14 +24,14 @@
       "audio": "audio/chisato_full/00_Slides15-21_Full_Slow.mp3",
       "dur": 148.84,
       "audio_en": "audio/slides_en/full_all.mp3",
-      "dur_en": 104.81
+      "dur_en": 114.17
     },
     "shadowing_slow": {
       "label": "Shadowing 跟讀版（加長停頓）",
       "audio": "audio/chisato_full/00_Slides15-21_Shadowing_Slow.mp3",
       "dur": 170.92,
       "audio_en": "audio/slides_en/shadowing_all.mp3",
-      "dur_en": 141.43
+      "dur_en": 150.02
     }
   },
   "slides": [
@@ -52,14 +50,16 @@
       "audio_en": "audio/slides_en/P15.mp3",
       "audio_en_slow": "audio/slides_en_slow/P15.mp3",
       "dur_chisato": 11.25,
-      "dur_en": 8.38,
-      "dur_en_slow": 9.47,
+      "dur_en": 9.82,
+      "dur_en_slow": 11.32,
       "sentence_ids": [
         "s01",
         "s02"
       ],
       "zh_summary": "大家好，我是盛弘，接下來由我介紹第三部分：運動，聰明地動。我會分享每週運動計畫與預防受傷的方法。",
-      "cue_sheet": "開始於 00:00 · 單段開場（2 句 · 切回「美式男聲 HD」聽 100% 最新講稿）"
+      "cue_sheet": "開始於 00:00 · 單段開場（2 句 · 切回「美式男聲 HD」聽 100% 最新講稿）",
+      "audio_en_xslow": "audio/slides_en_xslow/P15.mp3",
+      "dur_en_xslow": 14.27
     },
     {
       "slide": 16,
@@ -80,8 +80,8 @@
       "audio_en": "audio/slides_en/P16.mp3",
       "audio_en_slow": "audio/slides_en_slow/P16.mp3",
       "dur_chisato": 29.38,
-      "dur_en": 25.05,
-      "dur_en_slow": 28.26,
+      "dur_en": 26.55,
+      "dur_en_slow": 29.94,
       "sentence_ids": [
         "s03",
         "s04",
@@ -89,7 +89,9 @@
         "s06"
       ],
       "zh_summary": "根據世界衛生組織（WHO），成人有兩個明確的每週運動目標。第一，每週 150 到 300 分鐘的中等強度有氧運動以培養心肺耐力；例如每天 30 分鐘做 5 天等於每週 150 分鐘。第二，每週至少 2 天訓練所有主要肌群的肌力訓練。",
-      "cue_sheet": "開始於 00:12 · 2 次 Click：[Click 1] 有氧目標 150–300 min → [Click 2] 肌力 2+ days"
+      "cue_sheet": "開始於 00:12 · 2 次 Click：[Click 1] 有氧目標 150–300 min → [Click 2] 肌力 2+ days",
+      "audio_en_xslow": "audio/slides_en_xslow/P16.mp3",
+      "dur_en_xslow": 38.15
     },
     {
       "slide": 17,
@@ -109,15 +111,17 @@
       "audio_en": "audio/slides_en/P17.mp3",
       "audio_en_slow": "audio/slides_en_slow/P17.mp3",
       "dur_chisato": 25.29,
-      "dur_en": 12.73,
-      "dur_en_slow": 14.25,
+      "dur_en": 14.23,
+      "dur_en_slow": 16.15,
       "sentence_ids": [
         "s07",
         "s08",
         "s09"
       ],
       "zh_summary": "要保持健康，兩種運動都需要。有氧運動（像慢跑或跑步）能改善心肺耐力；肌力訓練（像舉啞鈴）能讓肌肉與關節更強壯。",
-      "cue_sheet": "開始於 00:42 · 2 次 Click：[Click 1] 左側有氧 Cardio → [Click 2] 右側肌力 Strength"
+      "cue_sheet": "開始於 00:42 · 2 次 Click：[Click 1] 左側有氧 Cardio → [Click 2] 右側肌力 Strength",
+      "audio_en_xslow": "audio/slides_en_xslow/P17.mp3",
+      "dur_en_xslow": 20.41
     },
     {
       "slide": 18,
@@ -139,8 +143,8 @@
       "audio_en": "audio/slides_en/P18.mp3",
       "audio_en_slow": "audio/slides_en_slow/P18.mp3",
       "dur_chisato": 35.05,
-      "dur_en": 26.05,
-      "dur_en_slow": 29.04,
+      "dur_en": 28.65,
+      "dur_en_slow": 32.41,
       "sentence_ids": [
         "s10",
         "s11",
@@ -152,7 +156,9 @@
         "s17"
       ],
       "zh_summary": "這是一份每週 150 分鐘的示範計畫。週二慢跑、週三快走、週五騎單車各 30 分鐘，週六球類運動或健行 60 分鐘，合計 150 分鐘。週一與週四做全身肌力訓練；週日休息恢復。",
-      "cue_sheet": "開始於 01:09 · 3 次 Click：[Click 1] 有氧總計 150 min → [Click 2] Mon/Thu 肌力 → [Click 3] Sun 休息"
+      "cue_sheet": "開始於 01:09 · 3 次 Click：[Click 1] 有氧總計 150 min → [Click 2] Mon/Thu 肌力 → [Click 3] Sun 休息",
+      "audio_en_xslow": "audio/slides_en_xslow/P18.mp3",
+      "dur_en_xslow": 40.24
     },
     {
       "slide": 19,
@@ -168,15 +174,17 @@
       "audio_en": "audio/slides_en/P19.mp3",
       "audio_en_slow": "audio/slides_en_slow/P19.mp3",
       "dur_chisato": 14.55,
-      "dur_en": 9.37,
-      "dur_en_slow": 10.55,
+      "dur_en": 10.66,
+      "dur_en_slow": 12.02,
       "sentence_ids": [
         "s18",
         "s19",
         "s20"
       ],
       "zh_summary": "以下有三個降低受傷風險的方法。第一，先暖身 5 到 10 分鐘，例如輕鬆慢跑可以幫助喚醒肌肉與關節。",
-      "cue_sheet": "開始於 01:44 · 無額外 Click · 強調 reduce injury risk 與 5 to 10 minutes"
+      "cue_sheet": "開始於 01:44 · 無額外 Click · 強調 reduce injury risk 與 5 to 10 minutes",
+      "audio_en_xslow": "audio/slides_en_xslow/P19.mp3",
+      "dur_en_xslow": 15.06
     },
     {
       "slide": 20,
@@ -192,14 +200,16 @@
       "audio_en": "audio/slides_en/P20.mp3",
       "audio_en_slow": "audio/slides_en_slow/P20.mp3",
       "dur_chisato": 12.52,
-      "dur_en": 7.12,
-      "dur_en_slow": 7.95,
+      "dur_en": 8.46,
+      "dur_en_slow": 9.43,
       "sentence_ids": [
         "s21",
         "s22"
       ],
       "zh_summary": "第二，專注在正確姿勢。做深蹲時，保持抬頭挺胸、背部打直，讓動作保持受控制。",
-      "cue_sheet": "開始於 02:00 · 無額外 Click · 講到 squats 時手指一下右側深蹲姿勢標註框"
+      "cue_sheet": "開始於 02:00 · 無額外 Click · 講到 squats 時手指一下右側深蹲姿勢標註框",
+      "audio_en_xslow": "audio/slides_en_xslow/P20.mp3",
+      "dur_en_xslow": 11.81
     },
     {
       "slide": 21,
@@ -214,8 +224,8 @@
       "audio_en": "audio/slides_en/P21.mp3",
       "audio_en_slow": "audio/slides_en_slow/P21.mp3",
       "dur_chisato": 15.95,
-      "dur_en": 9.21,
-      "dur_en_slow": 10.46,
+      "dur_en": 10.8,
+      "dur_en_slow": 12.27,
       "sentence_ids": [
         "s23",
         "s24",
@@ -223,7 +233,9 @@
         "s26"
       ],
       "zh_summary": "第三，從輕重量開始並循序漸進。選擇自己能應付的重量。以上是我的運動部分，接下來交棒給昊昕。",
-      "cue_sheet": "開始於 02:13 · 結尾轉向 Hao-Hsin 微笑交棒"
+      "cue_sheet": "開始於 02:13 · 結尾轉向 Hao-Hsin 微笑交棒",
+      "audio_en_xslow": "audio/slides_en_xslow/P21.mp3",
+      "dur_en_xslow": 15.43
     }
   ],
   "sentences": [
@@ -243,14 +255,16 @@
       "audio_en": "audio/sentences/s01.mp3",
       "audio_en_slow": "audio/sentences_slow/s01.mp3",
       "dur_chisato": 10.8,
-      "dur_en": 5.18,
-      "dur_en_slow": 5.78,
+      "dur_en": 6.3,
+      "dur_en_slow": 7.29,
       "keywords_on_screen": [
         "03",
         "Exercise: Move Smart",
         "王盛弘"
       ],
-      "text_chisato": "Thank you, Yu-Kai! Hi everyone, I'm Sheng-Hung, and I will introduce Part Three: Exercise, Move Smart."
+      "text_chisato": "Thank you, Yu-Kai! Hi everyone, I'm Sheng-Hung, and I will introduce Part Three: Exercise, Move Smart.",
+      "audio_en_xslow": "audio/sentences_xslow/s01.mp3",
+      "dur_en_xslow": 9.32
     },
     {
       "id": "s02",
@@ -266,11 +280,13 @@
       "audio_en": "audio/sentences/s02.mp3",
       "audio_en_slow": "audio/sentences_slow/s02.mp3",
       "dur_chisato": 10.8,
-      "dur_en": 2.47,
-      "dur_en_slow": 2.91,
+      "dur_en": 2.46,
+      "dur_en_slow": 2.89,
       "keywords_on_screen": [
         "Weekly Plan & Injury Prevention"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s02.mp3",
+      "dur_en_xslow": 3.74
     },
     {
       "id": "s03",
@@ -286,11 +302,13 @@
       "audio_en": "audio/sentences/s03.mp3",
       "audio_en_slow": "audio/sentences_slow/s03.mp3",
       "dur_chisato": 7.67,
-      "dur_en": 5.53,
-      "dur_en_slow": 6.34,
+      "dur_en": 4.93,
+      "dur_en_slow": 5.63,
       "keywords_on_screen": [
         "How Much Exercise Do We Need? (WHO)"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s03.mp3",
+      "dur_en_xslow": 7.47
     },
     {
       "id": "s04",
@@ -308,13 +326,15 @@
       "audio_en": "audio/sentences/s04.mp3",
       "audio_en_slow": "audio/sentences_slow/s04.mp3",
       "dur_chisato": 13.11,
-      "dur_en": 6.91,
-      "dur_en_slow": 7.87,
+      "dur_en": 7.57,
+      "dur_en_slow": 8.49,
       "keywords_on_screen": [
         "150–300 min / week",
         "Moderate Aerobic (中等強度有氧)",
         "Heart & Lung Endurance"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s04.mp3",
+      "dur_en_xslow": 11.04
     },
     {
       "id": "s05",
@@ -331,11 +351,13 @@
       "audio_en": "audio/sentences/s05.mp3",
       "audio_en_slow": "audio/sentences_slow/s05.mp3",
       "dur_chisato": 13.11,
-      "dur_en": 5.03,
-      "dur_en_slow": 5.59,
+      "dur_en": 5.56,
+      "dur_en_slow": 6.3,
       "keywords_on_screen": [
         "Example: 30 min × 5 days = 150 min / week"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s05.mp3",
+      "dur_en_xslow": 8.06
     },
     {
       "id": "s06",
@@ -353,13 +375,15 @@
       "audio_en": "audio/sentences/s06.mp3",
       "audio_en_slow": "audio/sentences_slow/s06.mp3",
       "dur_chisato": 7.11,
-      "dur_en": 5.42,
-      "dur_en_slow": 6.12,
+      "dur_en": 5.92,
+      "dur_en_slow": 6.73,
       "keywords_on_screen": [
         "2+ days / week",
         "Muscle Strengthening (肌力訓練)",
         "All Major Muscle Groups"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s06.mp3",
+      "dur_en_xslow": 8.56
     },
     {
       "id": "s07",
@@ -375,11 +399,13 @@
       "audio_en": "audio/sentences/s07.mp3",
       "audio_en_slow": "audio/sentences_slow/s07.mp3",
       "dur_chisato": 5.37,
-      "dur_en": 2.69,
-      "dur_en_slow": 3.05,
+      "dur_en": 3.09,
+      "dur_en_slow": 3.47,
       "keywords_on_screen": [
         "Cardio vs. Strength"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s07.mp3",
+      "dur_en_xslow": 4.39
     },
     {
       "id": "s08",
@@ -396,12 +422,14 @@
       "audio_en": "audio/sentences/s08.mp3",
       "audio_en_slow": "audio/sentences_slow/s08.mp3",
       "dur_chisato": 9.82,
-      "dur_en": 4.16,
-      "dur_en_slow": 4.69,
+      "dur_en": 4.43,
+      "dur_en_slow": 5.16,
       "keywords_on_screen": [
         "Jogging / Running",
         "Heart & Lung Endurance"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s08.mp3",
+      "dur_en_xslow": 6.73
     },
     {
       "id": "s09",
@@ -418,12 +446,14 @@
       "audio_en": "audio/sentences/s09.mp3",
       "audio_en_slow": "audio/sentences_slow/s09.mp3",
       "dur_chisato": 8.62,
-      "dur_en": 4.44,
-      "dur_en_slow": 4.95,
+      "dur_en": 4.9,
+      "dur_en_slow": 5.56,
       "keywords_on_screen": [
         "Dumbbell Training",
         "Muscle & Joint Strength"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s09.mp3",
+      "dur_en_xslow": 7.17
     },
     {
       "id": "s10",
@@ -439,11 +469,13 @@
       "audio_en": "audio/sentences/s10.mp3",
       "audio_en_slow": "audio/sentences_slow/s10.mp3",
       "dur_chisato": 7.59,
-      "dur_en": 3.03,
+      "dur_en": 3.01,
       "dur_en_slow": 3.43,
       "keywords_on_screen": [
         "Sample 150-min Weekly Plan"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s10.mp3",
+      "dur_en_xslow": 4.47
     },
     {
       "id": "s11",
@@ -459,11 +491,13 @@
       "audio_en": "audio/sentences/s11.mp3",
       "audio_en_slow": "audio/sentences_slow/s11.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 2.26,
-      "dur_en_slow": 2.54,
+      "dur_en": 2.62,
+      "dur_en_slow": 3.03,
       "keywords_on_screen": [
         "Tue: 30 min · Jog · Moderate"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s11.mp3",
+      "dur_en_xslow": 3.78
     },
     {
       "id": "s12",
@@ -479,11 +513,13 @@
       "audio_en": "audio/sentences/s12.mp3",
       "audio_en_slow": "audio/sentences_slow/s12.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 2.58,
-      "dur_en_slow": 2.84,
+      "dur_en": 2.93,
+      "dur_en_slow": 3.35,
       "keywords_on_screen": [
         "Wed: 30 min · Brisk Walk · Moderate"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s12.mp3",
+      "dur_en_xslow": 4.27
     },
     {
       "id": "s13",
@@ -499,11 +535,13 @@
       "audio_en": "audio/sentences/s13.mp3",
       "audio_en_slow": "audio/sentences_slow/s13.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 2.28,
-      "dur_en_slow": 2.56,
+      "dur_en": 2.69,
+      "dur_en_slow": 3.03,
       "keywords_on_screen": [
         "Fri: 30 min · Cycling · Moderate"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s13.mp3",
+      "dur_en_xslow": 3.83
     },
     {
       "id": "s14",
@@ -520,11 +558,13 @@
       "audio_en": "audio/sentences/s14.mp3",
       "audio_en_slow": "audio/sentences_slow/s14.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 3.78,
-      "dur_en_slow": 4.2,
+      "dur_en": 4.16,
+      "dur_en_slow": 4.77,
       "keywords_on_screen": [
         "Sat: 60 min · Ball / Hike · Moderate"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s14.mp3",
+      "dur_en_xslow": 5.97
     },
     {
       "id": "s15",
@@ -540,11 +580,13 @@
       "audio_en": "audio/sentences/s15.mp3",
       "audio_en_slow": "audio/sentences_slow/s15.mp3",
       "dur_chisato": 10.74,
-      "dur_en": 2.11,
-      "dur_en_slow": 2.36,
+      "dur_en": 2.09,
+      "dur_en_slow": 2.34,
       "keywords_on_screen": [
         "Total = 150 min"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s15.mp3",
+      "dur_en_xslow": 3.17
     },
     {
       "id": "s16",
@@ -560,11 +602,13 @@
       "audio_en": "audio/sentences/s16.mp3",
       "audio_en_slow": "audio/sentences_slow/s16.mp3",
       "dur_chisato": 6.47,
-      "dur_en": 3.24,
-      "dur_en_slow": 3.67,
+      "dur_en": 3.31,
+      "dur_en_slow": 3.77,
       "keywords_on_screen": [
         "Mon/Thu: Strength · Full-Body · All Groups"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s16.mp3",
+      "dur_en_xslow": 4.78
     },
     {
       "id": "s17",
@@ -580,11 +624,13 @@
       "audio_en": "audio/sentences/s17.mp3",
       "audio_en_slow": "audio/sentences_slow/s17.mp3",
       "dur_chisato": 4.28,
-      "dur_en": 1.73,
-      "dur_en_slow": 1.98,
+      "dur_en": 2.26,
+      "dur_en_slow": 2.64,
       "keywords_on_screen": [
         "Sun: Full Rest & Light Stretch · Recovery"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s17.mp3",
+      "dur_en_xslow": 3.34
     },
     {
       "id": "s18",
@@ -600,11 +646,13 @@
       "audio_en": "audio/sentences/s18.mp3",
       "audio_en_slow": "audio/sentences_slow/s18.mp3",
       "dur_chisato": 4.68,
-      "dur_en": 2.28,
+      "dur_en": 2.26,
       "dur_en_slow": 2.62,
       "keywords_on_screen": [
         "Three Ways to Reduce Injury Risk"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s18.mp3",
+      "dur_en_xslow": 3.42
     },
     {
       "id": "s19",
@@ -620,11 +668,13 @@
       "audio_en": "audio/sentences/s19.mp3",
       "audio_en_slow": "audio/sentences_slow/s19.mp3",
       "dur_chisato": 9.1,
-      "dur_en": 1.97,
-      "dur_en_slow": 2.34,
+      "dur_en": 2.61,
+      "dur_en_slow": 2.96,
       "keywords_on_screen": [
         "01 Warm Up 5–10 min"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s19.mp3",
+      "dur_en_xslow": 3.7
     },
     {
       "id": "s20",
@@ -641,11 +691,13 @@
       "audio_en": "audio/sentences/s20.mp3",
       "audio_en_slow": "audio/sentences_slow/s20.mp3",
       "dur_chisato": 9.1,
-      "dur_en": 3.67,
-      "dur_en_slow": 4.03,
+      "dur_en": 3.97,
+      "dur_en_slow": 4.48,
       "keywords_on_screen": [
         "01 Warm Up 5–10 min"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s20.mp3",
+      "dur_en_xslow": 5.83
     },
     {
       "id": "s21",
@@ -661,11 +713,13 @@
       "audio_en": "audio/sentences/s21.mp3",
       "audio_en_slow": "audio/sentences_slow/s21.mp3",
       "dur_chisato": 4.19,
-      "dur_en": 1.6,
-      "dur_en_slow": 1.83,
+      "dur_en": 2.21,
+      "dur_en_slow": 2.59,
       "keywords_on_screen": [
         "02 Focus on Good Form"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s21.mp3",
+      "dur_en_xslow": 3.18
     },
     {
       "id": "s22",
@@ -683,12 +737,14 @@
       "audio_en": "audio/sentences/s22.mp3",
       "audio_en_slow": "audio/sentences_slow/s22.mp3",
       "dur_chisato": 7.56,
-      "dur_en": 4.8,
-      "dur_en_slow": 5.33,
+      "dur_en": 5.18,
+      "dur_en_slow": 5.7,
       "keywords_on_screen": [
         "Keep Chest Up",
         "Squat Form: Chest Up, Back Straight"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s22.mp3",
+      "dur_en_xslow": 7.41
     },
     {
       "id": "s23",
@@ -704,11 +760,13 @@
       "audio_en": "audio/sentences/s23.mp3",
       "audio_en_slow": "audio/sentences_slow/s23.mp3",
       "dur_chisato": 6.77,
-      "dur_en": 1.95,
-      "dur_en_slow": 2.22,
+      "dur_en": 2.58,
+      "dur_en_slow": 2.96,
       "keywords_on_screen": [
         "03 Start Light, Build Gradually"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s23.mp3",
+      "dur_en_xslow": 3.82
     },
     {
       "id": "s24",
@@ -724,11 +782,13 @@
       "audio_en": "audio/sentences/s24.mp3",
       "audio_en_slow": "audio/sentences_slow/s24.mp3",
       "dur_chisato": 6.77,
-      "dur_en": 1.38,
-      "dur_en_slow": 1.62,
+      "dur_en": 1.36,
+      "dur_en_slow": 1.6,
       "keywords_on_screen": [
         "Choose a Manageable Weight"
-      ]
+      ],
+      "audio_en_xslow": "audio/sentences_xslow/s24.mp3",
+      "dur_en_xslow": 2.09
     },
     {
       "id": "s25",
@@ -744,9 +804,11 @@
       "audio_en": "audio/sentences/s25.mp3",
       "audio_en_slow": "audio/sentences_slow/s25.mp3",
       "dur_chisato": 2.44,
-      "dur_en": 1.94,
-      "dur_en_slow": 2.24,
-      "keywords_on_screen": []
+      "dur_en": 1.92,
+      "dur_en_slow": 2.22,
+      "keywords_on_screen": [],
+      "audio_en_xslow": "audio/sentences_xslow/s25.mp3",
+      "dur_en_xslow": 3.01
     },
     {
       "id": "s26",
@@ -762,9 +824,11 @@
       "audio_en": "audio/sentences/s26.mp3",
       "audio_en_slow": "audio/sentences_slow/s26.mp3",
       "dur_chisato": 5.65,
-      "dur_en": 1.78,
-      "dur_en_slow": 2.04,
-      "keywords_on_screen": []
+      "dur_en": 2.37,
+      "dur_en_slow": 2.71,
+      "keywords_on_screen": [],
+      "audio_en_xslow": "audio/sentences_xslow/s26.mp3",
+      "dur_en_xslow": 3.49
     }
   ],
   "words": [

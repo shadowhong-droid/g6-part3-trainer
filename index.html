@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>G6 Part 3 英文報告跟讀訓練器｜Exercise: Move Smart</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E1E21'/%3E%3Cpath d='M5 5h18l4 4v18H5z' fill='%23E76F51'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='13' font-weight='700' text-anchor='middle' fill='%230B171A'%3E03%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到主要內容</a>
@@ -36,11 +36,15 @@
           <div class="primary-tabs" role="tablist" aria-label="練習模式分頁">
             <button type="button" class="tab-btn" id="tab-script" role="tab"
                     aria-selected="true" aria-controls="panel-script">
-              講稿練習
+              講稿
+            </button>
+            <button type="button" class="tab-btn" id="tab-shadow" role="tab"
+                    aria-selected="false" aria-controls="panel-shadow">
+              跟著讀
             </button>
             <button type="button" class="tab-btn" id="tab-words" role="tab"
                     aria-selected="false" aria-controls="panel-words">
-              <span class="tab-label-full">魔王字特訓</span>
+              <span class="tab-label-full">魔王字</span>
               <span class="tab-label-short">魔王字</span>
               <span class="tab-count" id="tab-words-count">0/16</span>
             </button>
@@ -248,7 +252,77 @@
           </div>
         </section>
 
-        <!-- TAB 2: 16 Boss Words Drill -->
+        <!-- TAB 2: Interactive Follow-Along (跟著讀 / Shadowing) -->
+        <section id="panel-shadow" class="tab-panel" role="tabpanel" aria-labelledby="tab-shadow" hidden>
+          <div class="shadow-workspace">
+            <!-- Scope & Speed Strip -->
+            <div class="shadow-controls-card">
+              <div class="shadow-ctrl-row">
+                <div class="seg-group" role="group" aria-label="跟讀範圍">
+                  <button type="button" class="seg-btn" data-shadow-scope="slide" aria-pressed="true">只練本頁</button>
+                  <button type="button" class="seg-btn" data-shadow-scope="all" aria-pressed="false">全場 26 句</button>
+                  <button type="button" class="seg-btn" data-shadow-scope="selected" aria-pressed="false">已選段落</button>
+                </div>
+                <div class="seg-group" data-speed-group role="group" aria-label="跟讀語速">
+                  <button type="button" class="seg-btn tabular" data-speed="0.7" aria-pressed="false">0.7× 超慢</button>
+                  <button type="button" class="seg-btn tabular" data-speed="0.85" aria-pressed="false">0.85× 慢</button>
+                  <button type="button" class="seg-btn tabular" data-speed="1" aria-pressed="true">1.0× 原速</button>
+                </div>
+              </div>
+              <div class="shadow-ctrl-row shadow-ctrl-sub">
+                <div class="seg-mini" role="group" aria-label="開口停頓長度">
+                  <span class="seg-mini-label">留白</span>
+                  <button type="button" class="mini-opt" data-shadow-gap="1.0" aria-pressed="false">短 1.0×</button>
+                  <button type="button" class="mini-opt" data-shadow-gap="1.3" aria-pressed="true">標準 1.3×</button>
+                  <button type="button" class="mini-opt" data-shadow-gap="1.7" aria-pressed="false">充裕 1.7×</button>
+                </div>
+                <div class="seg-mini" role="group" aria-label="每句重複次數">
+                  <button type="button" class="mini-opt" data-shadow-repeat="1" aria-pressed="true">1 遍</button>
+                  <button type="button" class="mini-opt" data-shadow-repeat="2" aria-pressed="false">2 遍</button>
+                </div>
+                <div class="shadow-toggles">
+                  <button type="button" class="mini-toggle" id="btn-shadow-zh" aria-pressed="true">中文</button>
+                  <button type="button" class="mini-toggle" id="btn-shadow-slide" aria-pressed="false">投影片</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Mini Slide Preview -->
+            <figure class="shadow-slide-box" id="shadow-slide-box" hidden>
+              <img id="shadow-slide-img" alt="" decoding="async">
+            </figure>
+
+            <!-- Hero Follow-Along Card -->
+            <article class="shadow-card" id="shadow-card">
+              <div class="shadow-meta-row">
+                <span class="shadow-progress tabular" id="shadow-progress">P15 · 第 1 / 2 句</span>
+                <span class="shadow-pass-badge tabular" id="shadow-pass-badge" hidden>第 1/2 遍</span>
+              </div>
+
+              <div class="shadow-phase-bar is-idle" id="shadow-phase-bar" role="status">
+                <span class="shadow-phase-text" id="shadow-phase-text">準備好了就點下方「開始跟著讀」</span>
+                <span class="shadow-phase-timer tabular" id="shadow-phase-timer"></span>
+              </div>
+              <div class="shadow-countdown-track" aria-hidden="true">
+                <div class="shadow-countdown-fill" id="shadow-countdown-fill"></div>
+              </div>
+
+              <p class="shadow-sentence-text" id="shadow-sentence-text" lang="en"></p>
+              <p class="shadow-sentence-zh" id="shadow-sentence-zh"></p>
+              <p class="shadow-hint">點句子裡任一單字可暫停並單獨發音 · 橘線為重點難字</p>
+            </article>
+
+            <!-- Big Thumb-Friendly Controls -->
+            <div class="shadow-transport">
+              <button type="button" class="shadow-nav-btn" id="btn-shadow-prev">⏮ 上一句</button>
+              <button type="button" class="shadow-main-btn" id="btn-shadow-toggle">▶ 開始跟著讀</button>
+              <button type="button" class="shadow-nav-btn" id="btn-shadow-replay">↻ 重念這句</button>
+              <button type="button" class="shadow-nav-btn" id="btn-shadow-next">⏭ 下一句</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: 16 Boss Words Drill -->
         <section id="panel-words" class="tab-panel" role="tabpanel" aria-labelledby="tab-words" hidden>
           <!-- Mastery Progress Strip -->
           <div class="words-topbar">
@@ -373,7 +447,7 @@
           <div class="sheet-group">
             <span class="sheet-label">播放速度</span>
             <div class="seg-group" data-speed-group>
-              <button type="button" class="seg-btn tabular" data-speed="0.75" aria-pressed="false">0.75×</button>
+              <button type="button" class="seg-btn tabular" data-speed="0.7" aria-pressed="false">0.7×</button>
               <button type="button" class="seg-btn tabular" data-speed="0.85" aria-pressed="false">0.85×</button>
               <button type="button" class="seg-btn tabular" data-speed="1" aria-pressed="true">1.0×</button>
             </div>
@@ -443,7 +517,7 @@
           <div class="transport-group">
             <span class="transport-label">速度</span>
             <div class="seg-group" data-speed-group>
-              <button type="button" class="seg-btn tabular" data-speed="0.75" aria-pressed="false">0.75×</button>
+              <button type="button" class="seg-btn tabular" data-speed="0.7" aria-pressed="false">0.7×</button>
               <button type="button" class="seg-btn tabular" data-speed="0.85" aria-pressed="false">0.85×</button>
               <button type="button" class="seg-btn tabular" data-speed="1" aria-pressed="true">1.0×</button>
             </div>
@@ -544,6 +618,6 @@
     </div>
   </template>
 
-  <script src="app.js?v=6" defer></script>
+  <script src="app.js?v=7" defer></script>
 </body>
 </html>

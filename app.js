@@ -60,7 +60,7 @@
 
   const DEFAULT_PREFS = {
     voice: 'en',              // 'en' | 'chisato'
-    speed: 1,                 // 0.75 | 0.85 | 1
+    speed: 1,                 // 0.7 | 0.85 | 1
     repeat: false,
     mode: 'full',             // 'full' | 'cue' | 'blind'
     showZhDefault: false,
@@ -150,6 +150,26 @@
       currentSid: null,
       waitingPause: false,
       pauseTimer: null,
+    },
+
+    // Follow-Along (跟著讀) state
+    shadow: {
+      active: false,
+      paused: false,
+      phase: 'idle',        // 'idle' | 'listening' | 'speaking' | 'done'
+      scope: 'slide',       // 'slide' | 'all' | 'selected'
+      gapMult: 1.3,         // 1.0 | 1.3 | 1.7
+      repeatCount: 1,       // 1 | 2
+      queue: [],
+      index: 0,
+      pass: 1,
+      showZh: true,
+      showSlide: false,
+      timerId: null,
+      rafId: null,
+      speakStartAt: 0,
+      speakDurationMs: 0,
+      message: '準備好了就點下方「開始跟著讀」',
     },
 
     // Word Help / Detail state
@@ -262,9 +282,11 @@
       const raw = localStorage.getItem(STORAGE_PREFS);
       if (!raw) return { ...DEFAULT_PREFS };
       const parsed = JSON.parse(raw);
+      const rawSpd = Number(parsed.speed);
+      const normSpd = rawSpd === 0.75 ? 0.7 : ([0.7, 0.85, 1].includes(rawSpd) ? rawSpd : 1);
       return {
         voice: parsed.voice === 'chisato' ? 'chisato' : 'en',
-        speed: [0.75, 0.85, 1].includes(Number(parsed.speed)) ? Number(parsed.speed) : 1,
+        speed: normSpd,
         repeat: Boolean(parsed.repeat),
         mode: ['full', 'cue', 'blind'].includes(parsed.mode) ? parsed.mode : 'full',
         showZhDefault: Boolean(parsed.showZhDefault),
@@ -406,6 +428,10 @@
           onPlaylistAudioEnded();
           return;
         }
+        if (state.shadow.active && this.source?.type === 'shadow') {
+          onShadowAudioEnded();
+          return;
+        }
         const repeatable = this.source && ['slide', 'sentence', 'full'].includes(this.source.type);
         if (repeatable && state.prefs.repeat && !this.captureLocked) {
           this.el.currentTime = 0;
@@ -535,7 +561,7 @@
       savePrefs();
 
       const src = this.source;
-      if (src && state.prefs.voice === 'en' && (src.type === 'slide' || src.type === 'sentence' || src.type === 'playlist')) {
+      if (src && state.prefs.voice === 'en' && (src.type === 'slide' || src.type === 'sentence' || src.type === 'playlist' || src.type === 'shadow')) {
         const item = src.type === 'slide'
           ? state.slides.find(x => String(x.slide) === src.id)
           : state.sentencesById.get(src.id);
@@ -645,26 +671,23 @@
   }
 
   function resolveEnAudio(item, speed = state.prefs.speed || 1) {
-    if (item && item.audio_en_slow) {
-      if (Math.abs(speed - 0.85) < 0.01) {
-        return {
-          url: item.audio_en_slow,
-          forceRate: 1.0,
-          dur: item.dur_en_slow ?? item.dur_en,
-        };
-      }
-      if (Math.abs(speed - 0.75) < 0.01) {
-        const rate = 0.75 / 0.85;
-        return {
-          url: item.audio_en_slow,
-          forceRate: rate,
-          dur: item.dur_en_slow ? item.dur_en_slow / rate : item.dur_en,
-        };
-      }
+    if (item && speed <= 0.72 && item.audio_en_xslow) {
+      return {
+        url: item.audio_en_xslow,
+        forceRate: 1.0,
+        dur: item.dur_en_xslow ?? item.dur_en,
+      };
+    }
+    if (item && speed <= 0.9 && item.audio_en_slow) {
+      return {
+        url: item.audio_en_slow,
+        forceRate: 1.0,
+        dur: item.dur_en_slow ?? item.dur_en,
+      };
     }
     return {
       url: item.audio_en,
-      forceRate: undefined,
+      forceRate: 1.0,
       dur: item.dur_en,
     };
   }
@@ -1060,6 +1083,7 @@
       id: w.id,
       url: w.audio,
       label: w.display,
+      forceRate: 1.0,
     });
   }
 
@@ -1096,6 +1120,7 @@
       id: key,
       url,
       label: display || key,
+      forceRate: 1.0,
     });
     announce(`發音 ${display || key}`);
   }
@@ -2950,19 +2975,327 @@
     renderCurrentSlide();
   }
 
+  /* =========================================================
+     Interactive Follow-Along (跟著讀 / Shadowing) Engine
+     ========================================================= */
+  function clearShadowTimers() {
+    if (state.shadow.timerId) {
+      clearTimeout(state.shadow.timerId);
+      state.shadow.timerId = null;
+    }
+    if (state.shadow.rafId) {
+      cancelAnimationFrame(state.shadow.rafId);
+      state.shadow.rafId = null;
+    }
+  }
+
+  function buildShadowQueue() {
+    if (state.shadow.scope === 'all') {
+      return state.manifest ? state.manifest.sentences.map(s => s.id) : [];
+    }
+    if (state.shadow.scope === 'selected') {
+      const sel = getCanonicalSelectedQueue();
+      if (sel.length > 0) return sel;
+    }
+    const sl = getCurrentSlide();
+    return sl ? [...sl.sentence_ids] : [];
+  }
+
+  function stopShadow(silent = false) {
+    clearShadowTimers();
+    const wasShadow = audio.source?.type === 'shadow';
+    state.shadow.active = false;
+    state.shadow.paused = false;
+    state.shadow.phase = 'idle';
+    state.shadow.pass = 1;
+    state.shadow.message = '準備好了就點下方「開始跟著讀」';
+    if (!silent && wasShadow) {
+      audio.stop();
+    }
+    renderShadowUI();
+  }
+
+  function renderShadowUI() {
+    const panel = $('#panel-shadow');
+    if (!panel) return;
+    const sh = state.shadow;
+    const queue = sh.queue.length ? sh.queue : buildShadowQueue();
+    if (!sh.active) {
+      sh.queue = queue;
+      if (sh.index >= sh.queue.length) sh.index = 0;
+    }
+    const sid = sh.queue[sh.index];
+    const s = sid ? state.sentencesById.get(sid) : null;
+    const sl = s ? state.slides.find(x => x.slide === s.slide) : getCurrentSlide();
+
+    $$('[data-shadow-scope]').forEach(btn => {
+      btn.setAttribute('aria-pressed', btn.dataset.shadowScope === sh.scope ? 'true' : 'false');
+      if (btn.dataset.shadowScope === 'selected') {
+        const cnt = getCanonicalSelectedQueue().length;
+        btn.textContent = cnt > 0 ? `已選 ${cnt} 句` : '已選段落';
+      }
+    });
+    $$('[data-shadow-gap]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Math.abs(Number(btn.dataset.shadowGap) - sh.gapMult) < 0.01 ? 'true' : 'false');
+    });
+    $$('[data-shadow-repeat]').forEach(btn => {
+      btn.setAttribute('aria-pressed', Number(btn.dataset.shadowRepeat) === sh.repeatCount ? 'true' : 'false');
+    });
+    const zhBtn = $('#btn-shadow-zh');
+    if (zhBtn) zhBtn.setAttribute('aria-pressed', sh.showZh ? 'true' : 'false');
+    const slBtn = $('#btn-shadow-slide');
+    if (slBtn) slBtn.setAttribute('aria-pressed', sh.showSlide ? 'true' : 'false');
+
+    const slBox = $('#shadow-slide-box');
+    const slImg = $('#shadow-slide-img');
+    if (slBox && slImg) {
+      slBox.hidden = !sh.showSlide || !sl;
+      if (sh.showSlide && sl) {
+        if (slImg.getAttribute('src') !== sl.image) slImg.src = sl.image;
+        slImg.alt = `P${sl.slide} ${sl.title_zh}`;
+      }
+    }
+
+    const prog = $('#shadow-progress');
+    if (prog && s) {
+      const localIdx = (state.sentencesBySlide.get(s.slide) || []).findIndex(x => x.id === s.id) + 1;
+      prog.textContent = sh.scope === 'slide'
+        ? `P${s.slide} · 第 ${sh.index + 1} / ${sh.queue.length} 句`
+        : `第 ${sh.index + 1} / ${sh.queue.length} 句（P${s.slide} 第 ${localIdx} 句）`;
+    }
+
+    const passBadge = $('#shadow-pass-badge');
+    if (passBadge) {
+      passBadge.hidden = sh.repeatCount < 2;
+      passBadge.textContent = `第 ${sh.pass}/${sh.repeatCount} 遍`;
+    }
+
+    const phaseBar = $('#shadow-phase-bar');
+    const phaseText = $('#shadow-phase-text');
+    const phaseTimer = $('#shadow-phase-timer');
+    const fill = $('#shadow-countdown-fill');
+    if (phaseBar && phaseText && phaseTimer && fill) {
+      phaseBar.classList.remove('is-idle', 'is-listening', 'is-speaking', 'is-done');
+      if (sh.phase === 'listening') {
+        phaseBar.classList.add('is-listening');
+        phaseText.textContent = sh.paused ? '已暫停（示範音）' : '🔊 聽示範 — 注意逗號與句尾語調';
+        phaseTimer.textContent = '';
+        fill.style.width = '100%';
+      } else if (sh.phase === 'speaking') {
+        phaseBar.classList.add('is-speaking');
+        phaseText.textContent = sh.paused ? '已暫停（跟讀中）' : '🗣️ 換你跟著念！';
+        if (!sh.paused && sh.speakDurationMs > 0) {
+          const left = Math.max(0, (sh.speakStartAt + sh.speakDurationMs - performance.now()) / 1000);
+          phaseTimer.textContent = `剩餘 ${left.toFixed(1)}s`;
+        }
+      } else if (sh.phase === 'done') {
+        phaseBar.classList.add('is-done');
+        phaseText.textContent = '🎉 太棒了！這輪跟讀完成';
+        phaseTimer.textContent = '';
+        fill.style.width = '100%';
+      } else {
+        phaseBar.classList.add('is-idle');
+        phaseText.textContent = sh.message || '準備好了就點下方「開始跟著讀」';
+        phaseTimer.textContent = '';
+        fill.style.width = '0%';
+      }
+    }
+
+    const sentEl = $('#shadow-sentence-text');
+    if (sentEl) {
+      sentEl.textContent = '';
+      if (s) {
+        const chunks = Array.isArray(s.chunks) && s.chunks.length > 0 ? s.chunks : [s.text];
+        chunks.forEach((chunk, ci) => {
+          if (ci > 0) {
+            sentEl.appendChild(document.createTextNode('\u00A0'));
+            const slash = document.createElement('span');
+            slash.className = 'breath';
+            slash.setAttribute('aria-hidden', 'true');
+            slash.textContent = '/';
+            sentEl.appendChild(slash);
+            sentEl.appendChild(document.createTextNode(' '));
+          }
+          appendTextWithBossWords(sentEl, chunk);
+        });
+      }
+    }
+    const zhEl = $('#shadow-sentence-zh');
+    if (zhEl) {
+      zhEl.hidden = !sh.showZh || !s;
+      zhEl.textContent = s ? s.zh : '';
+    }
+
+    const mainBtn = $('#btn-shadow-toggle');
+    if (mainBtn) {
+      if (sh.active && !sh.paused) {
+        mainBtn.textContent = '❚❚ 暫停';
+      } else if (sh.active && sh.paused) {
+        mainBtn.textContent = '▶ 繼續跟著讀';
+      } else {
+        mainBtn.textContent = '▶ 開始跟著讀';
+      }
+    }
+  }
+
+  function playShadowCurrent() {
+    clearShadowTimers();
+    const sh = state.shadow;
+    if (!sh.queue.length) sh.queue = buildShadowQueue();
+    if (!sh.queue.length) return;
+    sh.index = Math.max(0, Math.min(sh.queue.length - 1, sh.index));
+    const sid = sh.queue[sh.index];
+    const s = state.sentencesById.get(sid);
+    if (!s) return;
+
+    const slideIdx = state.slides.findIndex(x => x.slide === s.slide);
+    if (slideIdx >= 0) state.currentSlideIdx = slideIdx;
+
+    stopDrill(true);
+    stopPlaylist(true);
+    sh.active = true;
+    sh.paused = false;
+    sh.phase = 'listening';
+
+    const isChisato = state.prefs.voice === 'chisato';
+    const resolved = isChisato
+      ? { url: s.audio_chisato, forceRate: undefined, dur: s.dur_chisato }
+      : resolveEnAudio(s, state.prefs.speed);
+    const localIdx = (state.sentencesBySlide.get(s.slide) || []).findIndex(x => x.id === s.id) + 1;
+    const label = `跟著讀 P${s.slide} 第 ${localIdx} 句`;
+    audio.play({
+      type: 'shadow',
+      id: s.id,
+      url: resolved.url,
+      label,
+      forceRate: resolved.forceRate,
+    });
+    renderShadowUI();
+  }
+
+  function onShadowAudioEnded() {
+    const sh = state.shadow;
+    if (!sh.active || sh.paused) return;
+    const sid = sh.queue[sh.index];
+    const s = sid ? state.sentencesById.get(sid) : null;
+    if (!s) return;
+
+    const isChisato = state.prefs.voice === 'chisato';
+    const activeDur = isChisato
+      ? (s.dur_chisato || 3.5) / (state.prefs.speed || 1)
+      : (resolveEnAudio(s, state.prefs.speed).dur || 3.5);
+    const speakMs = Math.max(2500, Math.round(activeDur * 1000 * sh.gapMult));
+    sh.phase = 'speaking';
+    sh.speakStartAt = performance.now();
+    sh.speakDurationMs = speakMs;
+
+    const fill = $('#shadow-countdown-fill');
+    const phaseTimer = $('#shadow-phase-timer');
+    const tick = () => {
+      if (!sh.active || sh.paused || sh.phase !== 'speaking') return;
+      const elapsed = performance.now() - sh.speakStartAt;
+      const frac = Math.min(1, Math.max(0, elapsed / speakMs));
+      if (fill) fill.style.width = `${(1 - frac) * 100}%`;
+      if (phaseTimer) {
+        const left = Math.max(0, (speakMs - elapsed) / 1000);
+        phaseTimer.textContent = `剩餘 ${left.toFixed(1)}s`;
+      }
+      if (elapsed < speakMs) {
+        sh.rafId = requestAnimationFrame(tick);
+      }
+    };
+    tick();
+    renderShadowUI();
+
+    sh.timerId = setTimeout(() => {
+      if (!sh.active || sh.paused) return;
+      if (sh.pass < sh.repeatCount) {
+        sh.pass += 1;
+        playShadowCurrent();
+      } else if (sh.index + 1 < sh.queue.length) {
+        sh.index += 1;
+        sh.pass = 1;
+        playShadowCurrent();
+      } else if (state.prefs.repeat) {
+        sh.index = 0;
+        sh.pass = 1;
+        playShadowCurrent();
+      } else {
+        sh.active = false;
+        sh.paused = false;
+        sh.phase = 'done';
+        audio.phase = 'idle';
+        audio.source = null;
+        renderShadowUI();
+        syncPlaybackUI();
+      }
+    }, speakMs);
+  }
+
+  function toggleShadow() {
+    const sh = state.shadow;
+    if (!sh.active) {
+      sh.queue = buildShadowQueue();
+      if (sh.index >= sh.queue.length) sh.index = 0;
+      sh.pass = 1;
+      playShadowCurrent();
+      return;
+    }
+    if (sh.paused) {
+      sh.paused = false;
+      if (sh.phase === 'listening' && audio.source?.type === 'shadow') {
+        audio.resume();
+      } else {
+        playShadowCurrent();
+      }
+      renderShadowUI();
+    } else {
+      sh.paused = true;
+      clearShadowTimers();
+      if (audio.source?.type === 'shadow') audio.pause();
+      renderShadowUI();
+    }
+  }
+
+  function stepShadow(delta) {
+    const sh = state.shadow;
+    clearShadowTimers();
+    if (!sh.queue.length) sh.queue = buildShadowQueue();
+    if (!sh.queue.length) return;
+    if (delta === 0) {
+      sh.pass = 1;
+    } else {
+      sh.index = (sh.index + delta + sh.queue.length) % sh.queue.length;
+      sh.pass = 1;
+    }
+    playShadowCurrent();
+  }
+
   function switchTab(tab) {
     state.activeTab = tab;
     const isScript = tab === 'script';
+    const isShadow = tab === 'shadow';
+    const isWords = tab === 'words';
     $('#tab-script').setAttribute('aria-selected', isScript ? 'true' : 'false');
-    $('#tab-words').setAttribute('aria-selected', isScript ? 'false' : 'true');
+    const tabSh = $('#tab-shadow');
+    if (tabSh) tabSh.setAttribute('aria-selected', isShadow ? 'true' : 'false');
+    $('#tab-words').setAttribute('aria-selected', isWords ? 'true' : 'false');
     $('#panel-script').hidden = !isScript;
-    $('#panel-words').hidden = isScript;
+    const panelSh = $('#panel-shadow');
+    if (panelSh) panelSh.hidden = !isShadow;
+    $('#panel-words').hidden = !isWords;
 
-    if (isScript) {
-      stopDrill(true);
-    } else {
-      stopPlaylist(true);
-      if (audio.source?.type === 'slide' || audio.source?.type === 'sentence') {
+    if (!isWords) stopDrill(true);
+    if (!isScript) stopPlaylist(true);
+    if (!isShadow) stopShadow(true);
+
+    if (isShadow) {
+      if (audio.source?.type === 'slide' || audio.source?.type === 'sentence') audio.stop();
+      state.shadow.queue = buildShadowQueue();
+      state.shadow.index = Math.min(state.shadow.index, Math.max(0, state.shadow.queue.length - 1));
+      renderShadowUI();
+    } else if (isWords) {
+      if (audio.source?.type === 'slide' || audio.source?.type === 'sentence' || audio.source?.type === 'shadow') {
         audio.stop();
       }
       renderWordsTab();
@@ -2978,6 +3311,7 @@
 
   function jumpToSlideWithWord(slideNum, wordId) {
     stopDrill(true);
+    stopShadow(true);
     audio.stop();
     const idx = state.slides.findIndex(sl => sl.slide === Number(slideNum));
     if (idx < 0) return;
@@ -2987,8 +3321,12 @@
     state.jumpHighlight = { slide: Number(slideNum), wordId };
     state.activeTab = 'script';
     $('#tab-script').setAttribute('aria-selected', 'true');
+    const tabSh = $('#tab-shadow');
+    if (tabSh) tabSh.setAttribute('aria-selected', 'false');
     $('#tab-words').setAttribute('aria-selected', 'false');
     $('#panel-script').hidden = false;
+    const panelSh = $('#panel-shadow');
+    if (panelSh) panelSh.hidden = true;
     $('#panel-words').hidden = true;
     closeWordHelp(false);
     closeMobileSheets();
@@ -3018,7 +3356,76 @@
 
     // Primary tabs
     $('#tab-script').addEventListener('click', () => switchTab('script'));
+    const tabShadowEl = $('#tab-shadow');
+    if (tabShadowEl) tabShadowEl.addEventListener('click', () => switchTab('shadow'));
     $('#tab-words').addEventListener('click', () => switchTab('words'));
+
+    // Follow-Along (跟著讀) bindings
+    $$('[data-shadow-scope]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextScope = btn.dataset.shadowScope;
+        if (nextScope === 'selected' && getCanonicalSelectedQueue().length === 0) {
+          showNotice('還沒勾選段落，先幫你練目前這頁！', { autoHideMs: 2500 });
+        }
+        state.shadow.scope = nextScope;
+        stopShadow(false);
+        state.shadow.queue = buildShadowQueue();
+        state.shadow.index = 0;
+        renderShadowUI();
+      });
+    });
+    $$('[data-shadow-gap]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shadow.gapMult = Number(btn.dataset.shadowGap);
+        renderShadowUI();
+      });
+    });
+    $$('[data-shadow-repeat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.shadow.repeatCount = Number(btn.dataset.shadowRepeat);
+        state.shadow.pass = 1;
+        renderShadowUI();
+      });
+    });
+    const shZh = $('#btn-shadow-zh');
+    if (shZh) shZh.addEventListener('click', () => { state.shadow.showZh = !state.shadow.showZh; renderShadowUI(); });
+    const shSl = $('#btn-shadow-slide');
+    if (shSl) shSl.addEventListener('click', () => { state.shadow.showSlide = !state.shadow.showSlide; renderShadowUI(); });
+    const shTog = $('#btn-shadow-toggle');
+    if (shTog) shTog.addEventListener('click', toggleShadow);
+    const shPrev = $('#btn-shadow-prev');
+    if (shPrev) shPrev.addEventListener('click', () => stepShadow(-1));
+    const shNext = $('#btn-shadow-next');
+    if (shNext) shNext.addEventListener('click', () => stepShadow(1));
+    const shRep = $('#btn-shadow-replay');
+    if (shRep) shRep.addEventListener('click', () => stepShadow(0));
+
+    const shSentText = $('#shadow-sentence-text');
+    if (shSentText) {
+      shSentText.addEventListener('click', e => {
+        const bossBtn = e.target.closest('.boss-word');
+        if (bossBtn) {
+          e.stopPropagation();
+          if (state.shadow.active && !state.shadow.paused) {
+            state.shadow.paused = true;
+            clearShadowTimers();
+          }
+          openWordHelp(bossBtn.dataset.word, { triggerEl: bossBtn, playAudio: true });
+          renderShadowUI();
+          return;
+        }
+        const wordBtn = e.target.closest('.word-token');
+        if (wordBtn) {
+          e.stopPropagation();
+          if (state.shadow.active && !state.shadow.paused) {
+            state.shadow.paused = true;
+            clearShadowTimers();
+          }
+          playLexiconWord(wordBtn.dataset.lexicon, wordBtn.dataset.display, wordBtn);
+          renderShadowUI();
+        }
+      });
+    }
 
     // Slide nav
     $('#btn-prev-slide').addEventListener('click', () => goToSlide(state.currentSlideIdx - 1));
@@ -3127,7 +3534,7 @@
     const mobileSpeedBtn = $('#btn-mobile-speed');
     if (mobileSpeedBtn) {
       mobileSpeedBtn.addEventListener('click', () => {
-        const order = [1, 0.85, 0.75];
+        const order = [1, 0.85, 0.7];
         const curIdx = order.indexOf(state.prefs.speed || 1);
         const nextSpeed = order[(curIdx + 1) % order.length];
         audio.setRate(nextSpeed);
@@ -3502,6 +3909,10 @@
         }
         if (state.playlist.active) {
           stopPlaylist(false);
+          return;
+        }
+        if (state.shadow.active) {
+          stopShadow(false);
           return;
         }
         if (audio.phase === 'playing' || audio.phase === 'loading') {
