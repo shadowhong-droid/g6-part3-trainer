@@ -496,7 +496,9 @@
         this.el.pause();
       } catch {}
 
-      this.el.src = source.url;
+      const ver = state.manifest?.meta?.audio_ver;
+      const playUrl = (ver && source.url && !source.url.includes('?')) ? `${source.url}?v=${encodeURIComponent(ver)}` : source.url;
+      this.el.src = playUrl;
       this.applyRate(this.source);
 
       // IMPORTANT (iOS Safari): invoke play() synchronously inside user gesture
@@ -577,7 +579,9 @@
             const myId = ++this.requestId;
             this.source = { ...src, url: next.url, forceRate: next.forceRate };
             this.phase = wasPlaying ? 'loading' : 'paused';
-            this.el.src = next.url;
+            const ver = state.manifest?.meta?.audio_ver;
+            const nextPlayUrl = (ver && next.url && !next.url.includes('?')) ? `${next.url}?v=${encodeURIComponent(ver)}` : next.url;
+            this.el.src = nextPlayUrl;
             this.applyRate(this.source);
 
             const restorePos = () => {
